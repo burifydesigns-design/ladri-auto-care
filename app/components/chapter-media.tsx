@@ -60,7 +60,7 @@ export default function ChapterMedia({ slot, active, first, reducedMotion, side 
   return (
     <div className={active ? "chapter-media is-active" : "chapter-media"} data-slot={slot}>
       {photo && !showModel && (
-        <Image key={photo.id} className="media-photo" src={photo.file} alt={photo.alt} fill sizes="100vw" priority={first} />
+        <Image key={photo.id} className="media-photo" src={photo.file} alt={photo.alt} fill sizes="100vw" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} />
       )}
       {showModel && model && (
         <ModelBoundary key={model.id} onError={() => setModelFailed(true)}>
