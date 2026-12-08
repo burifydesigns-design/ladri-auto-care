@@ -144,7 +144,7 @@ export default function Experience() {
 
       <section id="home" className="story" ref={storyRef}>
         {chapters.map((chapter, index) => (
-          <article id={index === 1 ? "story-next" : undefined} key={chapter.number} className={`story-scene scene-${index + 1}`}>
+          <article id={index === 1 ? "story-next" : `chapter-${index + 1}`} key={chapter.number} className={`story-scene scene-${index + 1}`}>
             <ChapterMedia slot={slots[index]} active={active === index} first={index === 0} reducedMotion={motionReduced} side={index % 2 === 1 ? "left" : "right"} />
             <div className={`scene-copy ${index % 2 === 1 ? "copy-right" : ""}`}>
               <p className="eyebrow"><span />{chapter.eyebrow}</p>
