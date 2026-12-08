@@ -28,9 +28,13 @@ The booking endpoint validates submissions and sends them through Resend. Config
 
 Until these values are configured, the endpoint returns an explicit service-unavailable response. It does not pretend to accept or store bookings.
 
-## 3D asset note
+## 3D asset pipeline
 
-The initial experience uses procedurally assembled Three.js geometry for the SUV, transmission, and engine internals. It is a coherent interactive 3D implementation, not a supplied photogrammetric or manufacturer-grade Range Rover / gearbox asset. Replace or augment the procedural models with licensed, production-grade GLB assets when they are available. No external model is silently represented as an authentic vehicle asset.
+The current experience retains its procedural Three.js vehicle, transmission, and engine as an honest fallback. The procedural exterior has been adjusted to the supplied reference direction: metallic orange bodywork, contrasting black roof, dark glazing, and black wheels.
+
+A GLB loading path is available for the primary SUV. Add a properly licensed/custom-created public/models/ladri-suv.glb and set NEXT_PUBLIC_LADRI_SUV_MODEL=/models/ladri-suv.glb in the environment. The model should use the coordinate system, scale, and node names documented in public/models/README.md. The loader preserves the authored PBR materials and animates recognized exterior panels during the exploded chapter. If the asset fails to load, the procedural fallback remains available.
+
+No production-grade SUV, engine, or gearbox GLB is currently bundled. The supplied reference photograph is a visual guide, not 3D geometry. Do not claim manufacturer accuracy or photorealism until licensed/custom assets have been supplied, integrated, and visually verified.
 
 ## Experience chapters
 

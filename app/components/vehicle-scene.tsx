@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useSyncExternalStore } from "react";
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Sparkles } from "@react-three/drei";
+import { ContactShadows, Sparkles, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 
 type SceneProps = { progress: React.MutableRefObject<number> };
@@ -21,6 +21,98 @@ const subscribeCompactScreen = (callback: () => void) => {
 const getCompactScreen = () => window.matchMedia("(max-width: 700px)").matches;
 const getServerMediaSnapshot = () => false;
 
+let webglSupportCache: boolean | null = null;
+
+function detectWebGLSupport() {
+  if (webglSupportCache !== null) return webglSupportCache;
+  try {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    if (!context) {
+      webglSupportCache = false;
+      return false;
+    }
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+    webglSupportCache = true;
+    return true;
+  } catch {
+    webglSupportCache = false;
+    return false;
+  }
+}
+
+const subscribeWebGLSupport = () => () => {};
+const getWebGLServerSnapshot = () => false;
+
+
+type AssetBoundaryProps = {
+  children: React.ReactNode;
+  fallback: React.ReactNode;
+  onError: () => void;
+};
+
+class AssetErrorBoundary extends Component<AssetBoundaryProps, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function GLBVehicleModel({
+  progress,
+  onReady,
+  assetUrl,
+}: {
+  progress: React.MutableRefObject<number>;
+  onReady: () => void;
+  assetUrl: string;
+}) {
+  const { scene } = useGLTF(assetUrl);
+  const model = useMemo(() => scene.clone(true), [scene]);
+  const root = useRef<THREE.Group>(null);
+  const partOrigins = useMemo(() => {
+    const origins = new Map<string, THREE.Vector3>();
+    model.traverse((object) => {
+      if (object.name) origins.set(object.name.toLowerCase(), object.position.clone());
+    });
+    return origins;
+  }, [model]);
+
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
+
+  useFrame(() => {
+    const p = progress.current;
+    const chapter = Math.min(5, Math.floor(p * 6));
+    const reveal = chapter === 1 ? THREE.MathUtils.smoothstep(p * 6 - 1, 0.12, 0.7) : 0;
+    model.traverse((object) => {
+      const name = object.name.toLowerCase();
+      const origin = partOrigins.get(name);
+      if (!origin) return;
+      const isPanel = /bonnet|hood|door|fender|tailgate|bumper/.test(name);
+      if (!isPanel) return;
+      const side = /left|_l\b|\bl_/.test(name) ? -1 : 1;
+      object.position.z = origin.z + side * reveal * 0.52;
+      if (/bonnet|hood/.test(name)) object.position.y = origin.y + reveal * 0.28;
+      if (/door/.test(name)) object.rotation.y = side * reveal * 0.13;
+    });
+    if (root.current) {
+      root.current.rotation.y = THREE.MathUtils.lerp(0.14, -0.08, THREE.MathUtils.clamp(p / 0.16, 0, 1));
+    }
+  });
+
+  return <group ref={root} scale={1}><primitive object={model} /></group>;
+}
 
 function Metal({ color = "#8d969d", metalness = 0.82, roughness = 0.27 }: { color?: string; metalness?: number; roughness?: number }) {
   return <meshStandardMaterial color={color} metalness={metalness} roughness={roughness} />;
@@ -65,6 +157,11 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
   const cabin = useRef<THREE.Mesh>(null);
   const panels = useRef<Array<THREE.Group | null>>([]);
   const alpha = xray ? 0.22 : 1;
+  const [assetReady, setAssetReady] = useState(false);
+  const [assetFailed, setAssetFailed] = useState(false);
+  const markAssetReady = useCallback(() => setAssetReady(true), []);
+  const markAssetFailed = useCallback(() => setAssetFailed(true), []);
+  const vehicleAssetUrl = process.env.NEXT_PUBLIC_LADRI_SUV_MODEL;
   useFrame(() => {
     if (!body.current) return;
     const p = progress.current;
@@ -89,14 +186,18 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
   });
   return (
     <group ref={body} position={[0, 0, 0]}>
-      <group>
+      <group visible={!assetReady || assetFailed}>
         <mesh ref={hull} castShadow receiveShadow position={[0, -0.02, 0]}>
           <boxGeometry args={[4.15, 0.72, 1.78]} />
-          <meshPhysicalMaterial color={xray ? "#80a9bd" : "#252d33"} metalness={0.72} roughness={0.22} clearcoat={0.9} clearcoatRoughness={0.16} transparent opacity={alpha} depthWrite={false} />
+          <meshPhysicalMaterial color={xray ? "#80a9bd" : "#e97816"} metalness={0.72} roughness={0.22} clearcoat={0.9} clearcoatRoughness={0.16} transparent opacity={alpha} depthWrite={false} />
         </mesh>
         <mesh ref={cabin} castShadow position={[-0.1, 0.59, 0]}>
           <boxGeometry args={[2.25, 0.83, 1.54]} />
-          <meshPhysicalMaterial color={xray ? "#8cb5c8" : "#1b2227"} metalness={0.62} roughness={0.2} transparent opacity={alpha * 0.92} depthWrite={false} />
+          <meshPhysicalMaterial color={xray ? "#8cb5c8" : "#101315"} metalness={0.62} roughness={0.2} transparent opacity={alpha * 0.92} depthWrite={false} />
+        </mesh>
+        <mesh position={[-0.1, 1.015, 0]}>
+          <boxGeometry args={[2.18, 0.055, 1.58]} />
+          <meshStandardMaterial color="#080a0b" metalness={0.32} roughness={0.24} />
         </mesh>
         <mesh position={[-0.08, 0.63, 0]}>
           <boxGeometry args={[2.08, 0.68, 1.58]} />
@@ -104,11 +205,11 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
         </mesh>
         <mesh position={[1.25, 0.35, 0]}>
           <boxGeometry args={[1.4, 0.18, 1.62]} />
-          <meshPhysicalMaterial color="#252d33" metalness={0.72} roughness={0.22} clearcoat={0.8} />
+          <meshPhysicalMaterial color="#e97816" metalness={0.72} roughness={0.22} clearcoat={0.8} />
         </mesh>
         <mesh position={[-1.55, 0.34, 0]}>
           <boxGeometry args={[1.1, 0.16, 1.62]} />
-          <Metal color="#22292e" />
+          <Metal color="#e97816" />
         </mesh>
         <mesh position={[2.11, -0.04, 0]}>
           <boxGeometry args={[0.035, 0.28, 0.82]} />
@@ -124,7 +225,7 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
         </mesh>
         {[-0.95, 0.95].flatMap((z, side) => [
           <group key={z} ref={(node) => { panels.current[side] = node; }} position={[0, 0.02, z]}>
-            <mesh castShadow><boxGeometry args={[1.22, 0.5, 0.08]} /><meshPhysicalMaterial color="#20282e" metalness={0.72} roughness={0.22} clearcoat={0.7} /></mesh>
+            <mesh castShadow><boxGeometry args={[1.22, 0.5, 0.08]} /><meshPhysicalMaterial color="#e97816" metalness={0.72} roughness={0.22} clearcoat={0.7} /></mesh>
             <mesh position={[0, 0.15, 0.045]}><boxGeometry args={[0.8, 0.035, 0.015]} /><meshStandardMaterial color="#8d989f" metalness={0.7} /></mesh>
           </group>
         ])}
@@ -158,6 +259,15 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
         </mesh>
         {[-1.35, 1.35].flatMap((x) => [-0.91, 0.91].map((z) => <Wheel key={x + ":" + z} x={x} z={z} progress={progress} />))}
       </group>
+      {vehicleAssetUrl && (
+        <group visible={assetReady && !assetFailed}>
+          <AssetErrorBoundary fallback={null} onError={markAssetFailed}>
+            <Suspense fallback={null}>
+              <GLBVehicleModel progress={progress} onReady={markAssetReady} assetUrl={vehicleAssetUrl} />
+            </Suspense>
+          </AssetErrorBoundary>
+        </group>
+      )}
     </group>
   );
 }
@@ -510,11 +620,12 @@ function CinematicWorld({ progress }: SceneProps) {
 export default function VehicleScene({ progress }: SceneProps) {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerMediaSnapshot);
   const compactScreen = useSyncExternalStore(subscribeCompactScreen, getCompactScreen, getServerMediaSnapshot);
+  const webglSupported = useSyncExternalStore(subscribeWebGLSupport, detectWebGLSupport, getWebGLServerSnapshot);
   const pixelRatio = compactScreen ? 1 : 1.6;
 
   return (
     <div className="scene-canvas" aria-hidden="true">
-      {reducedMotion ? (
+      {reducedMotion || !webglSupported ? (
         <div className="scene-fallback scene-static" />
       ) : (
         <Canvas
