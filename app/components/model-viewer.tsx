@@ -27,10 +27,18 @@ function Model({ asset, explode }: { asset: Asset; explode: boolean }) {
     model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       object.castShadow = true;
-      if (paint && !Array.isArray(object.material) && object.material.name === paint.material) {
-        const material = object.material.clone() as THREE.MeshStandardMaterial;
-        material.color.set(paint.color);
-        object.material = material;
+      // Clone geometry/materials so unmounting this preview never disposes the cached GLB.
+      object.geometry = object.geometry.clone();
+      object.material = Array.isArray(object.material)
+        ? object.material.map((material) => material.clone())
+        : object.material.clone();
+      if (paint) {
+        const materials = Array.isArray(object.material) ? object.material : [object.material];
+        materials.forEach((material) => {
+          if (material.name === paint.material && material instanceof THREE.MeshStandardMaterial) {
+            material.color.set(paint.color);
+          }
+        });
       }
     });
 
@@ -51,16 +59,13 @@ function Model({ asset, explode }: { asset: Asset; explode: boolean }) {
   });
 
   useEffect(() => () => {
-    // Free GPU memory when the chapter is left.
-    scene.traverse((object) => {
+    // Dispose only this clone; useGLTF retains the original cached geometry and textures.
+    model.traverse((object) => {
       if (!(object instanceof THREE.Mesh)) return;
       object.geometry.dispose();
-      [object.material].flat().forEach((material: THREE.Material) => {
-        Object.values(material).forEach((value) => value instanceof THREE.Texture && value.dispose());
-        material.dispose();
-      });
+      [object.material].flat().forEach((material: THREE.Material) => material.dispose());
     });
-  }, [scene]);
+  }, [model]);
 
   return (
     <group position={offset} scale={scale}>

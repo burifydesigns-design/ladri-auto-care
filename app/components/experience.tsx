@@ -108,14 +108,34 @@ export default function Experience() {
   }, [motionReduced]);
 
   useEffect(() => {
+    const syncActiveFromScroll = () => {
+      const root = storyRef.current;
+      if (!root) return;
+      const chapterHeight = root.offsetHeight / chapters.length;
+      const viewportCenter = window.scrollY + window.innerHeight * 0.5;
+      const next = Math.min(chapters.length - 1, Math.max(0, Math.floor((viewportCenter - root.offsetTop) / chapterHeight)));
+      setActive((current) => current === next ? current : next);
+    };
+    syncActiveFromScroll();
+    window.addEventListener("scroll", syncActiveFromScroll, { passive: true });
+    window.addEventListener("resize", syncActiveFromScroll);
+    return () => {
+      window.removeEventListener("scroll", syncActiveFromScroll);
+      window.removeEventListener("resize", syncActiveFromScroll);
+    };
+  }, []);
+
+  useEffect(() => {
     const syncChapterFromHash = () => {
       const hash = window.location.hash;
-      if (hash === "#story-next") {
-        setActive(1);
-        return;
-      }
-      const match = hash.match(/^#chapter-(\\d+)$/);
-      if (match) setActive(Math.min(5, Math.max(0, Number(match[1]) - 1)));
+      const match = hash.match(/^#chapter-(\d+)$/);
+      const index = hash === "#story-next" ? 1 : match ? Math.min(5, Math.max(0, Number(match[1]) - 1)) : null;
+      if (index === null) return;
+      setActive(index);
+      // Client-rendered chapter anchors may not exist at the browser's initial fragment pass.
+      requestAnimationFrame(() => {
+        document.getElementById(index === 1 ? "story-next" : `chapter-${index + 1}`)?.scrollIntoView({ behavior: "instant", block: "start" });
+      });
     };
     syncChapterFromHash();
     window.addEventListener("hashchange", syncChapterFromHash);

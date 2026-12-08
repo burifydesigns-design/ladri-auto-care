@@ -60,3 +60,25 @@ The generated ASSET-LICENSES.md records each source page, creator, licence and l
 CC BY and CC BY-SA assets retain attribution in the on-site credits. CC BY-SA adaptations
 must remain available under the same compatible licence. The repository does not imply
 manufacturer endorsement or ownership of Land Rover / Range Rover trademarks.
+
+
+## Acquired GLB models (Mint, CC0 1.0 Universal)
+
+Nine standalone GLB models were downloaded from their individual Mint model pages and
+registered locally. Each is a single mesh with embedded image textures, Meshopt-compressed geometry and
+1024px WebP textures, not a multi-part vehicle rig. They are suitable for close-up 3D component views, but do not support true
+component-by-component explosion or part motion without a separately authored assembly.
+
+- Four-cylinder car engine — `four-cylinder-car-engine` (engine chapter)
+- Engine piston and connecting rod — `engine-piston-assembly` (engine chapter)
+- Radiator — `car-radiator` (engine chapter)
+- Turbocharger — `car-turbocharger` (engine chapter)
+- Gearbox transmission — `car-gearbox-transmission` (gearbox chapter)
+- Differential gear — `car-differential-gear` (gearbox chapter)
+- Front suspension with brake and coilover — `car-suspension-assembly` (disassembly chapter)
+- Wheel and tyre — `car-wheel-and-tire` (disassembly chapter)
+- Brake disc and caliper — `brake-disc-and-caliper` (repair chapter)
+
+The chapter media selector lets visitors switch between each available photograph and GLB.
+Reduced-motion or no-WebGL environments continue to use the locally stored photographs.
+No Range Rover-specific 3D vehicle model was found in this acquisition batch. The nine optimized GLBs total approximately 3.1 MB.

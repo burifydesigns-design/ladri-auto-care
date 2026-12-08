@@ -3,7 +3,7 @@
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import { Component, useState, useSyncExternalStore } from "react";
-import { assetsFor, type Slot } from "@/app/lib/assets";
+import { assetsFor, type Asset, type Slot } from "@/app/lib/assets";
 
 const ModelViewer = dynamic(() => import("./model-viewer"), {
   ssr: false,
@@ -44,36 +44,49 @@ type Props = { slot: Slot; active: boolean; first: boolean; reducedMotion: boole
 export default function ChapterMedia({ slot, active, first, reducedMotion, side }: Props) {
   const items = assetsFor(slot);
   const photos = items.filter((item) => item.kind === "photo");
-  const model = items.find((item) => item.kind === "model");
+  const defaultItem = items.find((item) => item.kind === "model") ?? photos[0];
   const webgl = useSyncExternalStore(noSubscribe, detectWebGL, serverFalse);
-  const [selected, setSelected] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [modelFailed, setModelFailed] = useState(false);
+  const selected = items.find((item) => item.id === selectedId) ?? defaultItem;
+  const photoFallback = photos[0];
+  const showModel = selected?.kind === "model" && !modelFailed && webgl && !reducedMotion && active;
+  const shown = showModel ? selected : selected?.kind === "photo" ? selected : photoFallback;
 
-  // Only the active chapter holds a canvas, so one model at most is in GPU memory.
-  const showModel = Boolean(model) && !modelFailed && webgl && !reducedMotion && active;
-  const photo = photos[selected] ?? photos[0];
-  const shown = showModel ? model : photo;
-
-  // No licensed asset for this chapter: show the plain backdrop, never a stand-in.
+  // Keep one active WebGL canvas at a time; never substitute procedural geometry.
   if (items.length === 0) return <div className="chapter-media is-empty" data-slot={slot} />;
 
   return (
     <div className={active ? "chapter-media is-active" : "chapter-media"} data-slot={slot}>
-      {photo && !showModel && (
-        <Image key={photo.id} className="media-photo" src={photo.file} alt={photo.alt} fill sizes="100vw" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} />
+      {shown?.kind === "photo" && (
+        <Image key={shown.id} className="media-photo" src={shown.file} alt={shown.alt} fill sizes="100vw" loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"} />
       )}
-      {showModel && model && (
-        <ModelBoundary key={model.id} onError={() => setModelFailed(true)}>
-          <ModelViewer asset={model} side={side} explode={slot === "disassembly" || slot === "gearbox"} />
+      {showModel && selected?.kind === "model" && (
+        <ModelBoundary key={selected.id} onError={() => setModelFailed(true)}>
+          {/* These acquired GLBs are complete single-mesh assemblies, not exploded subassemblies. */}
+          <ModelViewer asset={selected} side={side} explode={false} />
         </ModelBoundary>
       )}
-      <div className="media-shade" />
-      {modelFailed && !photo && <p className="media-status" role="status">The 3D model could not be loaded.</p>}
-      {photos.length > 1 && !showModel && (
-        <div className="media-gallery" role="group" aria-label="Inspection views">
-          {photos.map((item, index) => (
-            <button key={item.id} type="button" aria-pressed={item.id === photo?.id} onClick={() => setSelected(index)}>
-              {item.title}
+      {modelFailed && <p className="media-status" role="status">3D preview unavailable — showing the photographic reference instead.</p>}
+      {selected?.kind === "model" && !showModel && !modelFailed && active && reducedMotion && (
+        <p className="media-status" role="status">Reduced motion is enabled — showing the photographic reference.</p>
+      )}
+      {selected?.kind === "model" && !showModel && !modelFailed && active && !reducedMotion && !webgl && (
+        <p className="media-status" role="status">This browser does not support WebGL — showing the photographic reference.</p>
+      )}
+      {items.length > 1 && (
+        <div className="media-gallery" role="group" aria-label="Choose an automotive reference or 3D model">
+          {items.map((item: Asset) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={item.id === (selected?.id ?? defaultItem?.id)}
+              onClick={() => {
+                setSelectedId(item.id);
+                setModelFailed(false);
+              }}
+            >
+              {item.kind === "model" ? "3D · " : "PHOTO · "}{item.title}
             </button>
           ))}
         </div>

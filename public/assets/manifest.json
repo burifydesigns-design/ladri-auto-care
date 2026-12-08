@@ -166,6 +166,168 @@
       "format": "WebP",
       "location": "home: repair chapter",
       "modifications": "resized and converted to WebP"
+    },
+    {
+      "id": "four-cylinder-automotive-engine",
+      "kind": "model",
+      "slots": [
+        "engine"
+      ],
+      "file": "/assets/mechanical/3d-models/four-cylinder-automotive-engine.glb",
+      "category": "mechanical/3d-models",
+      "title": "Four-cylinder automotive engine",
+      "alt": "Four-cylinder automotive engine",
+      "sourceUrl": "https://mint.gg/free-3d-models/four-cylinder-car-engine",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Four-cylinder automotive engine / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: engine chapter",
+      "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
+    },
+    {
+      "id": "automotive-gearbox-transmission",
+      "kind": "model",
+      "slots": [
+        "gearbox"
+      ],
+      "file": "/assets/mechanical/3d-models/automotive-gearbox-transmission.glb",
+      "category": "mechanical/3d-models",
+      "title": "Automotive gearbox transmission",
+      "alt": "Automotive gearbox transmission",
+      "sourceUrl": "https://mint.gg/free-3d-models/car-gearbox-transmission",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Automotive gearbox transmission / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: gearbox chapter",
+      "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
+    },
+    {
+      "id": "front-suspension-assembly-with-brake-and-coilover",
+      "kind": "model",
+      "slots": [
+        "disassembly"
+      ],
+      "file": "/assets/mechanical/3d-models/front-suspension-assembly-with-brake-and-coilover.glb",
+      "category": "mechanical/3d-models",
+      "title": "Front suspension assembly with brake and coilover",
+      "alt": "Front suspension assembly with brake and coilover",
+      "sourceUrl": "https://mint.gg/free-3d-models/car-suspension-assembly",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Front suspension assembly with brake and coilover / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: disassembly chapter",
+      "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
+    },
+    {
+      "id": "automotive-brake-disc-and-caliper-assembly",
+      "kind": "model",
+      "slots": [
+        "repair"
+      ],
+      "file": "/assets/mechanical/3d-models/automotive-brake-disc-and-caliper-assembly.glb",
+      "category": "mechanical/3d-models",
+      "title": "Automotive brake disc and caliper assembly",
+      "alt": "Automotive brake disc and caliper assembly",
+      "sourceUrl": "https://mint.gg/free-3d-models/brake-disc-and-caliper",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Automotive brake disc and caliper assembly / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: repair chapter",
+      "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
+    },
+    {
+      "id": "automotive-wheel-and-tyre-assembly",
+      "kind": "model",
+      "slots": [
+        "disassembly"
+      ],
+      "file": "/assets/mechanical/3d-models/automotive-wheel-and-tyre-assembly.glb",
+      "category": "mechanical/3d-models",
+      "title": "Automotive wheel and tyre assembly",
+      "alt": "Automotive wheel and tyre assembly",
+      "sourceUrl": "https://mint.gg/free-3d-models/car-wheel-and-tire",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Automotive wheel and tyre assembly / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: disassembly chapter",
+      "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
+    },
+    {
+      "id": "automotive-radiator-assembly",
+      "kind": "model",
+      "slots": [
+        "engine"
+      ],
+      "file": "/assets/mechanical/3d-models/automotive-radiator-assembly.glb",
+      "category": "mechanical/3d-models",
+      "title": "Automotive radiator assembly",
+      "alt": "Automotive radiator assembly",
+      "sourceUrl": "https://mint.gg/free-3d-models/car-radiator",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Automotive radiator assembly / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: engine chapter",
+      "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
+    },
+    {
+      "id": "automotive-differential-gear-assembly",
+      "kind": "model",
+      "slots": [
+        "gearbox"
+      ],
+      "file": "/assets/mechanical/3d-models/automotive-differential-gear-assembly.glb",
+      "category": "mechanical/3d-models",
+      "title": "Automotive differential gear assembly",
+      "alt": "Automotive differential gear assembly",
+      "sourceUrl": "https://mint.gg/free-3d-models/car-differential-gear",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Automotive differential gear assembly / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: gearbox chapter",
+      "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
+    },
+    {
+      "id": "engine-piston-and-connecting-rod-assembly",
+      "kind": "model",
+      "slots": [
+        "engine"
+      ],
+      "file": "/assets/mechanical/3d-models/engine-piston-and-connecting-rod-assembly.glb",
+      "category": "mechanical/3d-models",
+      "title": "Engine piston and connecting rod assembly",
+      "alt": "Engine piston and connecting rod assembly",
+      "sourceUrl": "https://mint.gg/free-3d-models/engine-piston-assembly",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Engine piston and connecting rod assembly / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: engine chapter",
+      "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
+    },
+    {
+      "id": "automotive-turbocharger-assembly",
+      "kind": "model",
+      "slots": [
+        "engine"
+      ],
+      "file": "/assets/mechanical/3d-models/automotive-turbocharger-assembly.glb",
+      "category": "mechanical/3d-models",
+      "title": "Automotive turbocharger assembly",
+      "alt": "Automotive turbocharger assembly",
+      "sourceUrl": "https://mint.gg/free-3d-models/car-turbocharger",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Automotive turbocharger assembly / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: engine chapter",
+      "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
     }
   ]
 }

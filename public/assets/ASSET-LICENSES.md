@@ -84,3 +84,84 @@ Accepted licences: CC0 1.0, Public domain, CC BY 2.0, CC BY 2.5, CC BY 3.0, CC B
 - Licence: CC BY 2.0
 - Attribution shown: Vehicle cooling fan during repair / Shixart1985 / CC BY 2.0
 - Changes made: resized and converted to WebP
+
+## four-cylinder-automotive-engine
+
+- File: `public/assets/mechanical/3d-models/four-cylinder-automotive-engine.glb`
+- Source: https://mint.gg/free-3d-models/four-cylinder-car-engine
+- Creator: Mint
+- Licence: CC0 1.0
+- Attribution shown: Four-cylinder automotive engine / Mint / CC0 1.0
+- Changes made: Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits
+
+## automotive-gearbox-transmission
+
+- File: `public/assets/mechanical/3d-models/automotive-gearbox-transmission.glb`
+- Source: https://mint.gg/free-3d-models/car-gearbox-transmission
+- Creator: Mint
+- Licence: CC0 1.0
+- Attribution shown: Automotive gearbox transmission / Mint / CC0 1.0
+- Changes made: Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits
+
+## front-suspension-assembly-with-brake-and-coilover
+
+- File: `public/assets/mechanical/3d-models/front-suspension-assembly-with-brake-and-coilover.glb`
+- Source: https://mint.gg/free-3d-models/car-suspension-assembly
+- Creator: Mint
+- Licence: CC0 1.0
+- Attribution shown: Front suspension assembly with brake and coilover / Mint / CC0 1.0
+- Changes made: Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits
+
+## automotive-brake-disc-and-caliper-assembly
+
+- File: `public/assets/mechanical/3d-models/automotive-brake-disc-and-caliper-assembly.glb`
+- Source: https://mint.gg/free-3d-models/brake-disc-and-caliper
+- Creator: Mint
+- Licence: CC0 1.0
+- Attribution shown: Automotive brake disc and caliper assembly / Mint / CC0 1.0
+- Changes made: Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits
+
+## automotive-wheel-and-tyre-assembly
+
+- File: `public/assets/mechanical/3d-models/automotive-wheel-and-tyre-assembly.glb`
+- Source: https://mint.gg/free-3d-models/car-wheel-and-tire
+- Creator: Mint
+- Licence: CC0 1.0
+- Attribution shown: Automotive wheel and tyre assembly / Mint / CC0 1.0
+- Changes made: Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits
+
+## automotive-radiator-assembly
+
+- File: `public/assets/mechanical/3d-models/automotive-radiator-assembly.glb`
+- Source: https://mint.gg/free-3d-models/car-radiator
+- Creator: Mint
+- Licence: CC0 1.0
+- Attribution shown: Automotive radiator assembly / Mint / CC0 1.0
+- Changes made: Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits
+
+## automotive-differential-gear-assembly
+
+- File: `public/assets/mechanical/3d-models/automotive-differential-gear-assembly.glb`
+- Source: https://mint.gg/free-3d-models/car-differential-gear
+- Creator: Mint
+- Licence: CC0 1.0
+- Attribution shown: Automotive differential gear assembly / Mint / CC0 1.0
+- Changes made: Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits
+
+## engine-piston-and-connecting-rod-assembly
+
+- File: `public/assets/mechanical/3d-models/engine-piston-and-connecting-rod-assembly.glb`
+- Source: https://mint.gg/free-3d-models/engine-piston-assembly
+- Creator: Mint
+- Licence: CC0 1.0
+- Attribution shown: Engine piston and connecting rod assembly / Mint / CC0 1.0
+- Changes made: Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits
+
+## automotive-turbocharger-assembly
+
+- File: `public/assets/mechanical/3d-models/automotive-turbocharger-assembly.glb`
+- Source: https://mint.gg/free-3d-models/car-turbocharger
+- Creator: Mint
+- Licence: CC0 1.0
+- Attribution shown: Automotive turbocharger assembly / Mint / CC0 1.0
+- Changes made: Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits

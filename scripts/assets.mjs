@@ -47,7 +47,23 @@ function problems(asset) {
   if (!existsSync(file) || !statSync(file).size) found.push("file missing or empty");
   else if (asset.kind === "model") {
     const data = readFileSync(file);
-    if (data.toString("ascii", 0, 4) !== "glTF" || data.readUInt32LE(8) !== data.length) found.push("not a complete GLB");
+    if (data.toString("ascii", 0, 4) !== "glTF" || data.readUInt32LE(4) !== 2 || data.readUInt32LE(8) !== data.length) {
+      found.push("not a complete glTF 2.0 GLB");
+    } else {
+      const jsonLength = data.readUInt32LE(12);
+      if (data.toString("ascii", 16, 20) !== "JSON" || 20 + jsonLength > data.length) {
+        found.push("missing or invalid GLB JSON chunk");
+      } else {
+        try {
+          const gltf = JSON.parse(data.toString("utf8", 20, 20 + jsonLength).replace(/[\\u0000\\u0020]+$/g, ""));
+          if (gltf.asset?.version !== "2.0" || !gltf.scenes?.length || !gltf.nodes?.length || !gltf.meshes?.length) {
+            found.push("GLB must contain a glTF 2.0 scene, nodes, and meshes");
+          }
+        } catch {
+          found.push("invalid GLB JSON document");
+        }
+      }
+    }
   }
   return found;
 }
