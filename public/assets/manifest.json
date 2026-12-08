@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "assets": [
     {
       "id": "orange-range-rover-velar-front-view",
@@ -56,6 +56,110 @@
       "format": "WebP",
       "location": "home: completed chapter",
       "modifications": "resized and converted to WebP"
+    },
+    {
+      "id": "range-rover-velar-front-2020",
+      "kind": "photo",
+      "slots": [
+        "arrival",
+        "completed"
+      ],
+      "file": "/assets/vehicles/range-rover/range-rover-velar-front-2020.jpg",
+      "category": "vehicles/range-rover",
+      "title": "2020 Range Rover Velar P250 S R-Dynamic front view",
+      "alt": "Front view of a 2020 Range Rover Velar P250 S R-Dynamic",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020_Range_Rover_Velar_P250_S_R-Dynamic_front.jpg",
+      "creator": "Vauxford",
+      "license": "CC BY-SA 4.0",
+      "attribution": "2020 Range Rover Velar front / Vauxford / CC BY-SA 4.0",
+      "format": "JPEG",
+      "location": "home: arrival chapter, home: completed chapter",
+      "modifications": "original high-resolution download"
+    },
+    {
+      "id": "range-rover-velar-rear-2020",
+      "kind": "photo",
+      "slots": [
+        "completed"
+      ],
+      "file": "/assets/vehicles/range-rover/range-rover-velar-rear-2020.jpg",
+      "category": "vehicles/range-rover",
+      "title": "2020 Range Rover Velar P250 S R-Dynamic rear view",
+      "alt": "Rear view of a 2020 Range Rover Velar P250 S R-Dynamic",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2020_Range_Rover_Velar_P250_S_R-Dynamic_rear.jpg",
+      "creator": "Vauxford",
+      "license": "CC BY-SA 4.0",
+      "attribution": "2020 Range Rover Velar rear / Vauxford / CC BY-SA 4.0",
+      "format": "JPEG",
+      "location": "home: completed chapter",
+      "modifications": "original high-resolution download"
+    },
+    {
+      "id": "range-rover-velar-front-original",
+      "kind": "photo",
+      "slots": [
+        "arrival"
+      ],
+      "file": "/assets/vehicles/range-rover/range-rover-velar-front-original.jpg",
+      "category": "vehicles/range-rover",
+      "title": "2019 Range Rover Velar 2.0 TD R-Dynamic red front",
+      "alt": "Front view of a 2019 Range Rover Velar 2.0 TD R-Dynamic in red",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_Range_Rover_Velar_2.0_TD_R-Dynamic_red_front.jpg",
+      "creator": "Throwawayacc222",
+      "license": "CC0 1.0",
+      "attribution": "2019 Range Rover Velar front / Throwawayacc222 / CC0 1.0",
+      "format": "JPEG",
+      "location": "home: arrival chapter",
+      "modifications": "original high-resolution download"
+    },
+    {
+      "id": "silver-luxury-suv",
+      "kind": "model",
+      "slots": [
+        "arrival",
+        "disassembly",
+        "completed"
+      ],
+      "file": "/assets/vehicles/range-rover/silver-luxury-suv.glb",
+      "category": "vehicles/range-rover",
+      "title": "Silver Luxury SUV 3D model",
+      "alt": "Three-row luxury SUV in silver with chrome grille and multi-spoke wheels",
+      "sourceUrl": "https://mint.gg/free-3d-models/silver-luxury-suv",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Silver Luxury SUV / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: arrival chapter, home: disassembly chapter, home: completed chapter",
+      "modifications": "Downloaded GLB; 18,684 triangles, 2.1 MB, realistic style, CC0",
+      "rotationY": 180,
+      "paint": {
+        "material": "body",
+        "color": "#e85d04"
+      }
+    },
+    {
+      "id": "park-ranger-suv",
+      "kind": "model",
+      "slots": [
+        "arrival",
+        "disassembly"
+      ],
+      "file": "/assets/vehicles/range-rover/park-ranger-suv.glb",
+      "category": "vehicles/range-rover",
+      "title": "Park Ranger SUV 3D model",
+      "alt": "Park ranger SUV with roof rails and off-road styling",
+      "sourceUrl": "https://mint.gg/free-3d-models/park-ranger-suv",
+      "creator": "Mint",
+      "license": "CC0 1.0",
+      "attribution": "Park Ranger SUV / Mint / CC0 1.0",
+      "format": "GLB",
+      "location": "home: arrival chapter, home: disassembly chapter",
+      "modifications": "Downloaded GLB; 19,874 triangles, 2.0 MB, realistic style, CC0",
+      "rotationY": 180,
+      "paint": {
+        "material": "body",
+        "color": "#e85d04"
+      }
     },
     {
       "id": "engine-and-gearbox-cutaway",
@@ -328,6 +432,216 @@
       "format": "GLB",
       "location": "home: engine chapter",
       "modifications": "Downloaded GLB; texture dimensions reduced to 1024px, textures converted to WebP, geometry Meshopt-compressed; no geometry edits"
+    },
+    {
+      "id": "workshop-building",
+      "kind": "model",
+      "slots": [
+        "arrival",
+        "disassembly",
+        "engine",
+        "gearbox",
+        "repair",
+        "completed"
+      ],
+      "file": "/assets/workshop/workshop-building.glb",
+      "category": "workshop/environment",
+      "title": "Car Workshop Building",
+      "alt": "Two-bay car repair workshop with roller doors, inspection pit, and glazed office",
+      "sourceUrl": "https://tevy.dev/models/workshop-building",
+      "creator": "tevy.dev",
+      "license": "CC0 1.0",
+      "attribution": "Car Workshop / tevy.dev / CC0 1.0",
+      "format": "GLB",
+      "location": "home: all chapters - workshop environment",
+      "modifications": "Downloaded LOD0 GLB; 52,818 triangles, 2.4 MB, KTX2 textures, Meshopt compression, CC0"
+    },
+    {
+      "id": "car-repair-garage-starter",
+      "kind": "model",
+      "slots": [
+        "arrival",
+        "disassembly",
+        "engine",
+        "gearbox",
+        "repair",
+        "completed"
+      ],
+      "file": "/assets/workshop/car-repair-garage-starter.glb",
+      "category": "workshop/environment",
+      "title": "Car Repair Garage and MOT Workshop - Starter Scene",
+      "alt": "Complete two-bay repair garage with lifts, testing equipment, tools, and modular shell",
+      "sourceUrl": "https://3dassets.dev/packs/car-repair-garage-and-mot-workshop",
+      "creator": "3DAssets.dev",
+      "license": "CC0 1.0",
+      "attribution": "Car Repair Garage and MOT Workshop / 3DAssets.dev / CC0 1.0",
+      "format": "GLB",
+      "location": "home: all chapters - complete workshop scene",
+      "modifications": "Downloaded starter scene GLB; 56,060 triangles, 2.2 MB, 54 models combined, CC0"
+    },
+    {
+      "id": "garage-interior-1",
+      "kind": "photo",
+      "slots": [
+        "arrival",
+        "disassembly",
+        "repair"
+      ],
+      "file": "/assets/workshop/garage-interior-1.webp",
+      "category": "workshop/photography",
+      "title": "Car Repair and Maintenance Workshop Interior",
+      "alt": "Interior of an automotive repair shop with cars undergoing maintenance and servicing",
+      "sourceUrl": "https://www.pexels.com/photo/car-repair-and-maintenance-workshop-interior-33814734/",
+      "creator": "Renee Razumov",
+      "license": "Pexels License",
+      "attribution": "Car repair workshop interior / Renee Razumov / Pexels License",
+      "format": "WebP",
+      "location": "home: arrival chapter, home: disassembly chapter, home: repair chapter",
+      "modifications": "downloaded and optimized to 1920px width WebP"
+    },
+    {
+      "id": "garage-interior-2",
+      "kind": "photo",
+      "slots": [
+        "arrival",
+        "disassembly"
+      ],
+      "file": "/assets/workshop/garage-interior-2.webp",
+      "category": "workshop/photography",
+      "title": "Mechanic Workshop with Trucks Being Repaired",
+      "alt": "Red truck in a garage with mechanic and elevated vehicles undergoing maintenance",
+      "sourceUrl": "https://www.pexels.com/photo/man-car-vehicle-work-7019372/",
+      "creator": "cottonbro studio",
+      "license": "Pexels License",
+      "attribution": "Mechanic workshop / cottonbro studio / Pexels License",
+      "format": "WebP",
+      "location": "home: arrival chapter, home: disassembly chapter",
+      "modifications": "downloaded and optimized to 1920px width WebP"
+    },
+    {
+      "id": "garage-interior-3",
+      "kind": "photo",
+      "slots": [
+        "disassembly",
+        "repair"
+      ],
+      "file": "/assets/workshop/garage-interior-3.webp",
+      "category": "workshop/photography",
+      "title": "Interior of Auto Repair Workshop",
+      "alt": "Detailed view inside a busy auto repair workshop with an SUV and various tools",
+      "sourceUrl": "https://www.pexels.com/photo/interior-of-auto-repair-workshop-20872010/",
+      "creator": "Shuaizhi Tian",
+      "license": "Pexels License",
+      "attribution": "Auto repair workshop interior / Shuaizhi Tian / Pexels License",
+      "format": "WebP",
+      "location": "home: disassembly chapter, home: repair chapter",
+      "modifications": "downloaded and optimized to 1920px width WebP"
+    },
+    {
+      "id": "garage-interior-4",
+      "kind": "photo",
+      "slots": [
+        "engine",
+        "gearbox",
+        "repair"
+      ],
+      "file": "/assets/workshop/garage-interior-4.webp",
+      "category": "workshop/photography",
+      "title": "Modern Automobile on Repair in Garage",
+      "alt": "Interior view of a spacious garage with cars undergoing repair work under bright lights",
+      "sourceUrl": "https://www.pexels.com/photo/modern-automobile-on-repair-in-garage-5158091/",
+      "creator": "Erik Mclean",
+      "license": "Pexels License",
+      "attribution": "Modern automobile repair garage / Erik Mclean / Pexels License",
+      "format": "WebP",
+      "location": "home: engine chapter, home: gearbox chapter, home: repair chapter",
+      "modifications": "downloaded and optimized to 1920px width WebP"
+    },
+    {
+      "id": "technician-inspecting",
+      "kind": "photo",
+      "slots": [
+        "arrival",
+        "engine",
+        "repair"
+      ],
+      "file": "/assets/workshop/technician-inspecting.webp",
+      "category": "workshop/photography",
+      "title": "Technician Inspecting Vehicle",
+      "alt": "Two mechanics inspecting a white car on a lift inside a garage workshop",
+      "sourceUrl": "https://www.pexels.com/photo/a-man-checking-the-white-car-4116169/",
+      "creator": "Jose Ricardo Barraza Morachis",
+      "license": "Pexels License",
+      "attribution": "Technician inspecting vehicle / Jose Ricardo Barraza Morachis / Pexels License",
+      "format": "WebP",
+      "location": "home: arrival chapter, home: engine chapter, home: repair chapter",
+      "modifications": "downloaded and optimized to 1920px width WebP"
+    },
+    {
+      "id": "engine-components-workshop",
+      "kind": "photo",
+      "slots": [
+        "engine",
+        "gearbox",
+        "disassembly"
+      ],
+      "file": "/assets/workshop/engine-components-workshop.webp",
+      "category": "workshop/photography",
+      "title": "Engine Components in Workshop",
+      "alt": "Detailed view of various disassembled engine components in an auto repair shop",
+      "sourceUrl": "https://www.pexels.com/photo/busy-automobile-workshop-mechanics-at-work-in-a-garage-19499386/",
+      "creator": "Tahamie Farooqui",
+      "license": "Pexels License",
+      "attribution": "Engine components workshop / Tahamie Farooqui / Pexels License",
+      "format": "WebP",
+      "location": "home: engine chapter, home: gearbox chapter, home: disassembly chapter",
+      "modifications": "downloaded and optimized to 1920px width WebP"
+    },
+    {
+      "id": "workshop-dark",
+      "kind": "photo",
+      "slots": [
+        "arrival",
+        "disassembly",
+        "engine",
+        "gearbox",
+        "repair",
+        "completed"
+      ],
+      "file": "/assets/backgrounds/workshop-dark.webp",
+      "category": "backgrounds",
+      "title": "Dark Workshop Interior",
+      "alt": "Dimly lit garage service bay with tools and equipment",
+      "sourceUrl": "https://www.pexels.com/photo/interior-of-workshop-4116291/",
+      "creator": "Jose Ricardo Barraza Morachis",
+      "license": "Pexels License",
+      "attribution": "Dark workshop interior / Jose Ricardo Barraza Morachis / Pexels License",
+      "format": "WebP",
+      "location": "home: all chapters - dark background variant",
+      "modifications": "downloaded and optimized to 1920px width WebP"
+    },
+    {
+      "id": "workshop-light",
+      "kind": "photo",
+      "slots": [
+        "arrival",
+        "disassembly",
+        "engine",
+        "gearbox",
+        "repair",
+        "completed"
+      ],
+      "file": "/assets/backgrounds/workshop-light.webp",
+      "category": "backgrounds",
+      "title": "Bright Workshop Interior",
+      "alt": "Bright, spacious automotive repair workshop with vehicles on lifts",
+      "sourceUrl": "https://www.pexels.com/photo/modern-automobile-on-repair-in-garage-5158091/",
+      "creator": "Erik Mclean",
+      "license": "Pexels License",
+      "attribution": "Bright workshop interior / Erik Mclean / Pexels License",
+      "format": "WebP",
+      "location": "home: all chapters - light background variant",
+      "modifications": "downloaded and optimized to 1920px width WebP"
     }
   ]
 }
