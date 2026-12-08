@@ -14,7 +14,11 @@ const bookingSchema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const payload: unknown = await request.json();
+    const rawBody = await request.text();
+    if (rawBody.length > 16_384) {
+      return NextResponse.json({ error: "The request is too large. Please shorten the details and try again." }, { status: 413 });
+    }
+    const payload: unknown = JSON.parse(rawBody);
     const parsed = bookingSchema.safeParse(payload);
     if (!parsed.success) {
       return NextResponse.json({ error: "Please check the form fields and try again." }, { status: 400 });

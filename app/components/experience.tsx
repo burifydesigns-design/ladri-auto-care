@@ -1,10 +1,18 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+const subscribeMotionPreference = (callback: () => void) => {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+};
+const getMotionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const getMotionServerSnapshot = () => false;
 
 const VehicleScene = dynamic(() => import("./vehicle-scene"), {
   ssr: false,
@@ -79,15 +87,7 @@ export default function Experience() {
   const storyRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [motionReduced, setMotionReduced] = useState(false);
-
-  useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setMotionReduced(media.matches);
-    const update = () => setMotionReduced(media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, []);
+  const motionReduced = useSyncExternalStore(subscribeMotionPreference, getMotionPreference, getMotionServerSnapshot);
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -137,7 +137,8 @@ export default function Experience() {
         </div>
       </header>
 
-      <div className="chapter-rail" aria-label="Story chapters">
+      <div className="story-progress" aria-hidden="true"><span style={{ transform: `scaleX(${(active + 1) / 6})` }} /></div>
+      <nav className="chapter-rail" aria-label="Story chapters">
         <span className="rail-label">THE PROCESS</span>
         {chapters.map((chapter, index) => (
           <button key={chapter.number} className={active === index ? "chapter-dot active" : "chapter-dot"} onClick={() => jumpTo(index)} aria-label={`Go to chapter ${chapter.number}: ${chapter.name}`} aria-current={active === index ? "step" : undefined}>
@@ -145,7 +146,7 @@ export default function Experience() {
           </button>
         ))}
         <span className="rail-count">{String(active + 1).padStart(2, "0")} <b>/ 06</b></span>
-      </div>
+      </nav>
 
       <section id="home" className="story" ref={storyRef}>
         {chapters.map((chapter, index) => (
@@ -171,8 +172,16 @@ export default function Experience() {
         <p className="service-disclaimer">Service availability is confirmed following an assessment of your vehicle and its requirements.</p>
       </section>
 
+      <section id="about" className="about-section content-section">
+        <div className="section-kicker">02 / ABOUT LADRI</div>
+        <div className="about-layout">
+          <h2>BUILT AROUND CARE.<br /><em>DEFINED BY PRECISION.</em></h2>
+          <div><p>Ladri Auto Care approaches every vehicle with a focus on understanding the issue before recommending the work. From initial assessment to the final checks, the aim is clear communication and considered mechanical care.</p><a className="text-link" href="#booking">TALK TO OUR TEAM <ArrowRight size={15} /></a></div>
+        </div>
+      </section>
+
       <section id="booking" className="booking-section content-section">
-        <div className="section-kicker">02 / BOOK A SERVICE</div>
+        <div className="section-kicker">03 / BOOK A SERVICE</div>
         <div className="booking-layout">
           <div className="booking-intro"><p className="large-copy">LET’S GET<br /><em>YOU MOVING.</em></p><p>Tell us about your vehicle and what it needs. Our team will follow up to discuss the next step.</p><div className="contact-placeholder"><span>CONTACT DETAILS</span><p>Phone, email and workshop address will be published here once confirmed by Ladri Auto Care.</p></div></div>
           <div className="booking-panel"><h2>REQUEST AN APPOINTMENT</h2><p className="panel-subtitle">Share a few details and we’ll be in touch.</p><BookingForm /></div>
@@ -182,7 +191,7 @@ export default function Experience() {
       <footer id="contact" className="site-footer">
         <a className="brand footer-brand" href="#home"><span>LADRI</span><small>AUTO CARE</small></a>
         <p>PRECISION. PERFORMANCE. RELIABILITY.</p>
-        <div className="footer-links"><a href="#home">HOME</a><a href="#expertise">SERVICES</a><a href="#booking">BOOK A SERVICE</a><a href="/privacy">PRIVACY POLICY</a></div>
+        <div className="footer-links"><a href="#home">HOME</a><a href="#expertise">SERVICES</a><a href="#about">ABOUT US</a><a href="#booking">BOOK A SERVICE</a><a href="/privacy">PRIVACY POLICY</a></div>
         <span className="copyright">© {new Date().getFullYear()} LADRI AUTO CARE. ALL RIGHTS RESERVED.</span>
       </footer>
     </main>
