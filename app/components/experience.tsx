@@ -1,7 +1,6 @@
 "use client";
 
 import { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import dynamic from "next/dynamic";
 import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -14,10 +13,7 @@ const subscribeMotionPreference = (callback: () => void) => {
 const getMotionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const getMotionServerSnapshot = () => false;
 
-const VehicleScene = dynamic(() => import("./vehicle-scene"), {
-  ssr: false,
-  loading: () => <div className="scene-loading"><span>LADRI</span><i /></div>,
-});
+import VehicleScene from "./vehicle-scene";
 
 class SceneErrorBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
   state = { failed: false };
