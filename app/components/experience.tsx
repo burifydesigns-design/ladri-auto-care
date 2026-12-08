@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { gsap } from "gsap";
@@ -18,6 +18,20 @@ const VehicleScene = dynamic(() => import("./vehicle-scene"), {
   ssr: false,
   loading: () => <div className="scene-loading"><span>LADRI</span><i /></div>,
 });
+
+class SceneErrorBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    return this.state.failed
+      ? <div className="scene-canvas" aria-hidden="true"><div className="scene-fallback scene-static" /></div>
+      : this.props.children;
+  }
+}
 
 const chapters = [
   { number: "01", name: "Arrival", eyebrow: "LADRI AUTO CARE / AUTOMOTIVE ENGINEERING", title: <>PRECISION BEHIND<br />EVERY PERFORMANCE.</>, body: "Advanced automotive care, expert diagnostics, and precision engineering that keep you moving.", action: "EXPLORE OUR EXPERTISE" },
@@ -122,7 +136,9 @@ export default function Experience() {
 
   return (
     <main>
-      <VehicleScene progress={progress} />
+      <SceneErrorBoundary>
+        <VehicleScene progress={progress} />
+      </SceneErrorBoundary>
       <header className="site-header">
         <a className="brand" href="#home" aria-label="Ladri Auto Care home"><span>LADRI</span><small>AUTO CARE</small></a>
         <nav className={menuOpen ? "main-nav open" : "main-nav"} aria-label="Main navigation">
