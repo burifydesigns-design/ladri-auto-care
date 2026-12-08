@@ -621,22 +621,28 @@ export default function VehicleScene({ progress }: SceneProps) {
   const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerMediaSnapshot);
   const compactScreen = useSyncExternalStore(subscribeCompactScreen, getCompactScreen, getServerMediaSnapshot);
   const webglSupported = useSyncExternalStore(subscribeWebGLSupport, detectWebGLSupport, getWebGLServerSnapshot);
+  const [webglFailed, setWebglFailed] = useState(false);
+  const markWebGLFailed = useCallback(() => setWebglFailed(true), []);
   const pixelRatio = compactScreen ? 1 : 1.6;
 
   return (
     <div className="scene-canvas" aria-hidden="true">
-      {reducedMotion || !webglSupported ? (
+      {reducedMotion || !webglSupported || webglFailed ? (
         <div className="scene-fallback scene-static" />
       ) : (
-        <Canvas
-          shadows
-          dpr={pixelRatio}
-          camera={{ position: [7, 3, 8], fov: 37, near: 0.1, far: 100 }}
-          gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-          fallback={<div className="scene-fallback" />}
+        <AssetErrorBoundary
+          fallback={<div className="scene-fallback scene-static" />}
+          onError={markWebGLFailed}
         >
-          <CinematicWorld progress={progress} />
-        </Canvas>
+          <Canvas
+            shadows
+            dpr={pixelRatio}
+            camera={{ position: [7, 3, 8], fov: 37, near: 0.1, far: 100 }}
+            gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+          >
+            <CinematicWorld progress={progress} />
+          </Canvas>
+        </AssetErrorBoundary>
       )}
     </div>
   );
