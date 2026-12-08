@@ -5,6 +5,8 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { CinematicCanvas } from "./cinematic-canvas";
+
 const subscribeMotionPreference = (callback: () => void) => {
   const media = window.matchMedia("(prefers-reduced-motion: reduce)");
   media.addEventListener("change", callback);
@@ -13,16 +15,13 @@ const subscribeMotionPreference = (callback: () => void) => {
 const getMotionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const getMotionServerSnapshot = () => false;
 
-import ChapterMedia from "./chapter-media";
-import { slots } from "@/app/lib/assets";
-
 const chapters = [
   { number: "01", name: "Arrival", eyebrow: "LADRI AUTO CARE / AUTOMOTIVE ENGINEERING", title: <>PRECISION BEHIND<br />EVERY PERFORMANCE.</>, body: "Advanced automotive care, expert diagnostics, and precision engineering that keep you moving.", action: "EXPLORE OUR EXPERTISE" },
   { number: "02", name: "Disassembly", eyebrow: "CHAPTER 02 / ENGINEERING REVEALED", title: <>EVERY COMPONENT<br />HAS A PURPOSE.</>, body: "We go beyond surface-level repairs to understand the engineering that drives your vehicle." },
-  { number: "03", name: "Engine", eyebrow: "CHAPTER 03 / ENGINE INSPECTION", title: <>LOOK CLOSER.<br />DIAGNOSE FIRST.</>, body: "Careful inspection of the engine and its supporting systems comes before any recommendation." },
-  { number: "04", name: "Gearbox", eyebrow: "CHAPTER 04 / TRANSMISSION", title: <>GEARS, SHAFTS<br />AND BEARINGS.</>, body: "Transmission diagnosis starts with understanding how the parts of the assembly work together." },
-  { number: "05", name: "Repair", eyebrow: "CHAPTER 05 / REPAIR & REPLACEMENT", title: <>INSPECT. REPLACE.<br />VERIFY.</>, body: "Every repair is completed with careful attention to component compatibility, accuracy, and performance.", status: "ILLUSTRATIVE PROCESS, NOT A DIAGNOSIS" },
-  { number: "06", name: "Completed", eyebrow: "CHAPTER 06 / BACK ON THE ROAD", title: <>BUILT TO KEEP<br />YOU MOVING.</>, body: "Expert automotive care. Precision repairs. Confidence in every journey." },
+  { number: "03", name: "Diagnosis", eyebrow: "CHAPTER 03 / PRECISION DIAGNOSTICS", title: <>IDENTIFY THE FAULT.<br />RESTORE THE FUNCTION.</>, body: "Advanced diagnostics isolate the problem, allowing our technicians to focus on the component that matters." },
+  { number: "04", name: "Repair", eyebrow: "CHAPTER 04 / RESTORATION", title: <>REPLACEMENT WITH<br />ENGINEERING PRECISION.</>, body: "Every repair is completed with careful attention to component compatibility, accuracy, and performance." },
+  { number: "05", name: "Revealed", eyebrow: "CHAPTER 05 / PERFORMANCE RESTORED", title: <>ENGINEERED TO<br />PERFORM AGAIN.</>, body: "From detailed diagnostics to precision repairs, we restore confidence in every journey." },
+  { number: "06", name: "Return", eyebrow: "CHAPTER 06 / BACK ON THE ROAD", title: <>BUILT TO KEEP<br />YOU MOVING.</>, body: "Expert automotive care. Precision repairs. Confidence in every journey." },
 ];
 
 const services = [
@@ -132,7 +131,6 @@ export default function Experience() {
       const index = hash === "#story-next" ? 1 : match ? Math.min(5, Math.max(0, Number(match[1]) - 1)) : null;
       if (index === null) return;
       setActive(index);
-      // Client-rendered chapter anchors may not exist at the browser's initial fragment pass.
       requestAnimationFrame(() => {
         document.getElementById(index === 1 ? "story-next" : `chapter-${index + 1}`)?.scrollIntoView({ behavior: "instant", block: "start" });
       });
@@ -178,14 +176,14 @@ export default function Experience() {
       </nav>
 
       <section id="home" className="story" ref={storyRef}>
+        <CinematicCanvas />
         {chapters.map((chapter, index) => (
           <article id={index === 1 ? "story-next" : `chapter-${index + 1}`} key={chapter.number} className={`story-scene scene-${index + 1}`}>
-            <ChapterMedia slot={slots[index]} active={active === index} first={index === 0} reducedMotion={motionReduced} side={index % 2 === 1 ? "left" : "right"} />
+            <div className="cinematic-overlay" />
             <div className={`scene-copy ${index % 2 === 1 ? "copy-right" : ""}`}>
               <p className="eyebrow"><span />{chapter.eyebrow}</p>
               {index === 0 ? <h1>{chapter.title}</h1> : <h2>{chapter.title}</h2>}
               <p className="scene-description">{chapter.body}</p>
-              {chapter.status && <div className="diagnostic-status"><span />{chapter.status}</div>}
               {index === 0 && <a className="text-link" href="#expertise">{chapter.action} <ArrowRight size={15} /></a>}
               {index === 5 && <div className="hero-actions"><a className="button button-accent" href="#booking">BOOK YOUR SERVICE <ArrowUpRight size={16} /></a><a className="button button-outline" href="#expertise">EXPLORE OUR SERVICES</a></div>}
             </div>
@@ -213,8 +211,8 @@ export default function Experience() {
       <section id="booking" className="booking-section content-section">
         <div className="section-kicker">03 / BOOK A SERVICE</div>
         <div className="booking-layout">
-          <div className="booking-intro"><p className="large-copy">LET’S GET<br /><em>YOU MOVING.</em></p><p>Tell us about your vehicle and what it needs. Our team will follow up to discuss the next step.</p><div className="contact-placeholder"><span>CONTACT DETAILS</span><p>Phone, email and workshop address will be published here once confirmed by Ladri Auto Care.</p></div></div>
-          <div className="booking-panel"><h2>REQUEST AN APPOINTMENT</h2><p className="panel-subtitle">Share a few details and we’ll be in touch.</p><BookingForm /></div>
+          <div className="booking-intro"><p className="large-copy">LET&apos;S GET<br /><em>YOU MOVING.</em></p><p>Tell us about your vehicle and what it needs. Our team will follow up to discuss the next step.</p><div className="contact-placeholder"><span>CONTACT DETAILS</span><p>Phone, email and workshop address will be published here once confirmed by Ladri Auto Care.</p></div></div>
+          <div className="booking-panel"><h2>REQUEST AN APPOINTMENT</h2><p className="panel-subtitle">Share a few details and we&apos;ll be in touch.</p><BookingForm /></div>
         </div>
       </section>
 
