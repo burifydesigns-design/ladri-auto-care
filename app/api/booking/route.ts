@@ -13,40 +13,58 @@ const bookingSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  try {
-    const payload: unknown = await request.json();
-    const parsed = bookingSchema.safeParse(payload);
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Please check the form fields and try again." }, { status: 400 });
-    }
+  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+    return NextResponse.json({ error: "Please submit the request as JSON." }, { status: 415 });
+  }
 
-    const apiKey = process.env.RESEND_API_KEY;
-    const recipient = process.env.BOOKING_TO_EMAIL;
-    const sender = process.env.BOOKING_FROM_EMAIL;
-    if (!apiKey || !recipient || !sender) {
+  let payload: unknown;
+  try {
+    const rawBody = await request.text();
+    if (new TextEncoder().encode(rawBody).byteLength > 16_384) {
       return NextResponse.json(
-        { error: "Online booking is not configured yet. Please contact the workshop directly." },
-        { status: 503 },
+        { error: "The request is too large. Please shorten the details and try again." },
+        { status: 413 },
       );
     }
+    payload = JSON.parse(rawBody);
+  } catch {
+    return NextResponse.json({ error: "Invalid request. Please check the submitted data." }, { status: 400 });
+  }
 
-    const booking = parsed.data;
+  const parsed = bookingSchema.safeParse(payload);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Please check the form fields and try again." }, { status: 400 });
+  }
+
+  const apiKey = process.env.RESEND_API_KEY;
+  const recipient = process.env.BOOKING_TO_EMAIL;
+  const sender = process.env.BOOKING_FROM_EMAIL;
+  if (!apiKey || !recipient || !sender) {
+    return NextResponse.json(
+      { error: "Online booking is not configured yet. Please contact the workshop directly." },
+      { status: 503 },
+    );
+  }
+
+  const booking = parsed.data;
+  try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(10_000),
       body: JSON.stringify({
         from: sender,
         to: [recipient],
         reply_to: booking.email,
-        subject: `Service request — ${booking.vehicle}`,
+        subject: "Service request — " + booking.vehicle,
         text: [
-          `Name: ${booking.name}`,
-          `Phone: ${booking.phone}`,
-          `Email: ${booking.email}`,
-          `Vehicle: ${booking.vehicle}`,
-          `Registration: ${booking.registration || "Not supplied"}`,
-          `Service: ${booking.service}`,
-          `Preferred date: ${booking.date || "Not specified"}`,
+          "Name: " + booking.name,
+          "Phone: " + booking.phone,
+          "Email: " + booking.email,
+          "Vehicle: " + booking.vehicle,
+          "Registration: " + (booking.registration || "Not supplied"),
+          "Service: " + booking.service,
+          "Preferred date: " + (booking.date || "Not specified"),
           "",
           "Details:",
           booking.details,
@@ -55,10 +73,16 @@ export async function POST(request: Request) {
     });
 
     if (!response.ok) {
-      return NextResponse.json({ error: "We could not send your request right now. Please try again later." }, { status: 502 });
+      return NextResponse.json(
+        { error: "We could not send your request right now. Please try again later." },
+        { status: 502 },
+      );
     }
     return NextResponse.json({ ok: true });
   } catch {
-    return NextResponse.json({ error: "Invalid request. Please try again." }, { status: 400 });
+    return NextResponse.json(
+      { error: "The booking service is temporarily unavailable. Please try again later." },
+      { status: 502 },
+    );
   }
 }

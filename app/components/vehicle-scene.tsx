@@ -1,11 +1,118 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { ContactShadows, Sparkles } from "@react-three/drei";
+import { ContactShadows, Sparkles, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 
 type SceneProps = { progress: React.MutableRefObject<number> };
+
+const subscribeReducedMotion = (callback: () => void) => {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+};
+const getReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const subscribeCompactScreen = (callback: () => void) => {
+  const media = window.matchMedia("(max-width: 700px)");
+  media.addEventListener("change", callback);
+  return () => media.removeEventListener("change", callback);
+};
+const getCompactScreen = () => window.matchMedia("(max-width: 700px)").matches;
+const getServerMediaSnapshot = () => false;
+
+let webglSupportCache: boolean | null = null;
+
+function detectWebGLSupport() {
+  if (webglSupportCache !== null) return webglSupportCache;
+  try {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("webgl2") || canvas.getContext("webgl");
+    if (!context) {
+      webglSupportCache = false;
+      return false;
+    }
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+    webglSupportCache = true;
+    return true;
+  } catch {
+    webglSupportCache = false;
+    return false;
+  }
+}
+
+const subscribeWebGLSupport = () => () => {};
+const getWebGLServerSnapshot = () => false;
+
+
+type AssetBoundaryProps = {
+  children: React.ReactNode;
+  fallback: React.ReactNode;
+  onError: () => void;
+};
+
+class AssetErrorBoundary extends Component<AssetBoundaryProps, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    return this.state.failed ? this.props.fallback : this.props.children;
+  }
+}
+
+function GLBVehicleModel({
+  progress,
+  onReady,
+  assetUrl,
+}: {
+  progress: React.MutableRefObject<number>;
+  onReady: () => void;
+  assetUrl: string;
+}) {
+  const { scene } = useGLTF(assetUrl);
+  const model = useMemo(() => scene.clone(true), [scene]);
+  const root = useRef<THREE.Group>(null);
+  const partOrigins = useMemo(() => {
+    const origins = new Map<string, THREE.Vector3>();
+    model.traverse((object) => {
+      if (object.name) origins.set(object.name.toLowerCase(), object.position.clone());
+    });
+    return origins;
+  }, [model]);
+
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
+
+  useFrame(() => {
+    const p = progress.current;
+    const chapter = Math.min(5, Math.floor(p * 6));
+    const reveal = chapter === 1 ? THREE.MathUtils.smoothstep(p * 6 - 1, 0.12, 0.7) : 0;
+    model.traverse((object) => {
+      const name = object.name.toLowerCase();
+      const origin = partOrigins.get(name);
+      if (!origin) return;
+      const isPanel = /bonnet|hood|door|fender|tailgate|bumper/.test(name);
+      if (!isPanel) return;
+      const side = /left|_l\b|\bl_/.test(name) ? -1 : 1;
+      object.position.z = origin.z + side * reveal * 0.52;
+      if (/bonnet|hood/.test(name)) object.position.y = origin.y + reveal * 0.28;
+      if (/door/.test(name)) object.rotation.y = side * reveal * 0.13;
+    });
+    if (root.current) {
+      root.current.rotation.y = THREE.MathUtils.lerp(0.14, -0.08, THREE.MathUtils.clamp(p / 0.16, 0, 1));
+    }
+  });
+
+  return <group ref={root} scale={1}><primitive object={model} /></group>;
+}
 
 function Metal({ color = "#8d969d", metalness = 0.82, roughness = 0.27 }: { color?: string; metalness?: number; roughness?: number }) {
   return <meshStandardMaterial color={color} metalness={metalness} roughness={roughness} />;
@@ -50,6 +157,11 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
   const cabin = useRef<THREE.Mesh>(null);
   const panels = useRef<Array<THREE.Group | null>>([]);
   const alpha = xray ? 0.22 : 1;
+  const [assetReady, setAssetReady] = useState(false);
+  const [assetFailed, setAssetFailed] = useState(false);
+  const markAssetReady = useCallback(() => setAssetReady(true), []);
+  const markAssetFailed = useCallback(() => setAssetFailed(true), []);
+  const vehicleAssetUrl = process.env.NEXT_PUBLIC_LADRI_SUV_MODEL;
   useFrame(() => {
     if (!body.current) return;
     const p = progress.current;
@@ -66,22 +178,26 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
       panel.rotation.y = side * exploded * 0.16;
     });
     const shellMaterial = hull.current?.material as THREE.MeshPhysicalMaterial | undefined;
-    if (shellMaterial) { shellMaterial.transparent = scene === 4; shellMaterial.opacity = scene === 4 ? 0.17 : 1; shellMaterial.needsUpdate = true; }
+    if (shellMaterial) shellMaterial.opacity = scene === 4 ? 0.17 : 1;
     const cabinMaterial = cabin.current?.material as THREE.MeshPhysicalMaterial | undefined;
-    if (cabinMaterial) { cabinMaterial.transparent = scene === 4; cabinMaterial.opacity = scene === 4 ? 0.1 : 0.92; cabinMaterial.needsUpdate = true; }
+    if (cabinMaterial) cabinMaterial.opacity = scene === 4 ? 0.1 : 0.92;
     body.current.rotation.y = THREE.MathUtils.lerp(0.14, -0.08, arrival) + Math.sin(p * Math.PI * 2) * 0.015;
     body.current.scale.setScalar(1);
   });
   return (
     <group ref={body} position={[0, 0, 0]}>
-      <group>
+      <group visible={!assetReady || assetFailed}>
         <mesh ref={hull} castShadow receiveShadow position={[0, -0.02, 0]}>
           <boxGeometry args={[4.15, 0.72, 1.78]} />
-          <meshPhysicalMaterial color={xray ? "#80a9bd" : "#252d33"} metalness={0.72} roughness={0.22} clearcoat={0.9} clearcoatRoughness={0.16} transparent={xray} opacity={alpha} />
+          <meshPhysicalMaterial color={xray ? "#80a9bd" : "#e97816"} metalness={0.72} roughness={0.22} clearcoat={0.9} clearcoatRoughness={0.16} transparent opacity={alpha} depthWrite={false} />
         </mesh>
         <mesh ref={cabin} castShadow position={[-0.1, 0.59, 0]}>
           <boxGeometry args={[2.25, 0.83, 1.54]} />
-          <meshPhysicalMaterial color={xray ? "#8cb5c8" : "#1b2227"} metalness={0.62} roughness={0.2} transparent={xray} opacity={alpha * 0.92} />
+          <meshPhysicalMaterial color={xray ? "#8cb5c8" : "#101315"} metalness={0.62} roughness={0.2} transparent opacity={alpha * 0.92} depthWrite={false} />
+        </mesh>
+        <mesh position={[-0.1, 1.015, 0]}>
+          <boxGeometry args={[2.18, 0.055, 1.58]} />
+          <meshStandardMaterial color="#080a0b" metalness={0.32} roughness={0.24} />
         </mesh>
         <mesh position={[-0.08, 0.63, 0]}>
           <boxGeometry args={[2.08, 0.68, 1.58]} />
@@ -89,11 +205,11 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
         </mesh>
         <mesh position={[1.25, 0.35, 0]}>
           <boxGeometry args={[1.4, 0.18, 1.62]} />
-          <meshPhysicalMaterial color="#252d33" metalness={0.72} roughness={0.22} clearcoat={0.8} />
+          <meshPhysicalMaterial color="#e97816" metalness={0.72} roughness={0.22} clearcoat={0.8} />
         </mesh>
         <mesh position={[-1.55, 0.34, 0]}>
           <boxGeometry args={[1.1, 0.16, 1.62]} />
-          <Metal color="#22292e" />
+          <Metal color="#e97816" />
         </mesh>
         <mesh position={[2.11, -0.04, 0]}>
           <boxGeometry args={[0.035, 0.28, 0.82]} />
@@ -109,7 +225,7 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
         </mesh>
         {[-0.95, 0.95].flatMap((z, side) => [
           <group key={z} ref={(node) => { panels.current[side] = node; }} position={[0, 0.02, z]}>
-            <mesh castShadow><boxGeometry args={[1.22, 0.5, 0.08]} /><meshPhysicalMaterial color="#20282e" metalness={0.72} roughness={0.22} clearcoat={0.7} /></mesh>
+            <mesh castShadow><boxGeometry args={[1.22, 0.5, 0.08]} /><meshPhysicalMaterial color="#e97816" metalness={0.72} roughness={0.22} clearcoat={0.7} /></mesh>
             <mesh position={[0, 0.15, 0.045]}><boxGeometry args={[0.8, 0.035, 0.015]} /><meshStandardMaterial color="#8d989f" metalness={0.7} /></mesh>
           </group>
         ])}
@@ -142,6 +258,79 @@ function Vehicle({ progress, xray = false }: { progress: React.MutableRefObject<
           <Metal color="#343b40" />
         </mesh>
         {[-1.35, 1.35].flatMap((x) => [-0.91, 0.91].map((z) => <Wheel key={x + ":" + z} x={x} z={z} progress={progress} />))}
+      </group>
+      {vehicleAssetUrl && (
+        <group visible={assetReady && !assetFailed}>
+          <AssetErrorBoundary fallback={null} onError={markAssetFailed}>
+            <Suspense fallback={null}>
+              <GLBVehicleModel progress={progress} onReady={markAssetReady} assetUrl={vehicleAssetUrl} />
+            </Suspense>
+          </AssetErrorBoundary>
+        </group>
+      )}
+    </group>
+  );
+}
+
+function ExplodedSystems({ progress }: SceneProps) {
+  const root = useRef<THREE.Group>(null);
+  const engine = useRef<THREE.Group>(null);
+  const radiator = useRef<THREE.Group>(null);
+  const frontAxle = useRef<THREE.Group>(null);
+  const rearAxle = useRef<THREE.Group>(null);
+  const exhaust = useRef<THREE.Group>(null);
+  const suspension = useRef<THREE.Group>(null);
+
+  useFrame(({ clock }) => {
+    const p = progress.current;
+    const scene = Math.min(5, Math.floor(p * 6));
+    const local = p * 6 - scene;
+    const reveal = scene === 1 ? THREE.MathUtils.smoothstep(local, 0.12, 0.7) : 0;
+    if (root.current) root.current.visible = scene === 1;
+    const orbit = clock.elapsedTime * 0.16;
+    const place = (ref: React.RefObject<THREE.Group | null>, x: number, y: number, z: number, phase: number) => {
+      if (!ref.current) return;
+      const angle = orbit + phase;
+      ref.current.position.set(
+        THREE.MathUtils.lerp(x * 0.22, x + Math.cos(angle) * 0.16, reveal),
+        THREE.MathUtils.lerp(y * 0.22, y + Math.sin(angle * 1.2) * 0.12, reveal),
+        THREE.MathUtils.lerp(z * 0.22, z + Math.sin(angle) * 0.16, reveal),
+      );
+      ref.current.rotation.y = Math.sin(angle) * 0.12;
+    };
+    place(engine, -0.25, 0.45, 0.15, 0.2);
+    place(radiator, 2.55, 0.45, 0, 1.2);
+    place(frontAxle, 0.9, -0.85, 1.25, 2.1);
+    place(rearAxle, -1.65, -0.8, -1.1, 3.1);
+    place(exhaust, -0.2, -0.7, -1.75, 4.1);
+    place(suspension, 1.75, 0.15, 1.65, 5.1);
+  });
+
+  return (
+    <group ref={root}>
+      <group ref={engine}>
+        <mesh castShadow><boxGeometry args={[0.9, 0.62, 0.72]} /><Metal color="#65727a" /></mesh>
+        <mesh position={[0, 0.34, 0]}><boxGeometry args={[0.72, 0.12, 0.62]} /><Metal color="#aeb8be" /></mesh>
+        {[ -0.25, 0, 0.25 ].map((x) => <mesh key={x} position={[x, -0.36, 0]}><cylinderGeometry args={[0.07, 0.07, 0.28, 16]} /><Metal color="#c4cbd0" /></mesh>)}
+      </group>
+      <group ref={radiator}>
+        <mesh><boxGeometry args={[0.12, 0.9, 1.0]} /><meshStandardMaterial color="#303a40" metalness={0.8} roughness={0.4} /></mesh>
+        {Array.from({length: 8}, (_, i) => <mesh key={i} position={[0.07, -0.38 + i * 0.11, 0]}><boxGeometry args={[0.035, 0.025, 0.9]} /><Metal color="#aeb5bb" /></mesh>)}
+      </group>
+      <group ref={frontAxle}>
+        <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 2.1, 18]} /><Metal color="#9ba5ab" /></mesh>
+        {[-0.72, 0.72].map((x) => <group key={x} position={[x, 0, 0]}><Gear radius={0.28} color="#77838a" /><mesh position={[0, -0.34, 0]}><cylinderGeometry args={[0.055, 0.055, 0.6, 12]} /><Metal color="#b9c1c6" /></mesh></group>)}
+      </group>
+      <group ref={rearAxle}>
+        <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 2.1, 18]} /><Metal color="#9ba5ab" /></mesh>
+        {[-0.72, 0.72].map((x) => <group key={x} position={[x, 0, 0]}><Gear radius={0.28} color="#77838a" /><mesh position={[0, -0.34, 0]}><cylinderGeometry args={[0.055, 0.055, 0.6, 12]} /><Metal color="#b9c1c6" /></mesh></group>)}
+      </group>
+      <group ref={exhaust}>
+        <mesh rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.11, 0.11, 2.6, 20]} /><Metal color="#626d74" /></mesh>
+        {[-1.1, 1.1].map((x) => <mesh key={x} position={[x, 0, 0]}><cylinderGeometry args={[0.15, 0.15, 0.32, 20]} /><Metal color="#9da7ad" /></mesh>)}
+      </group>
+      <group ref={suspension}>
+        {[-0.42, 0.42].map((x) => <group key={x} position={[x, 0, 0]}><mesh rotation={[0, 0, 0.35]}><cylinderGeometry args={[0.07, 0.07, 0.9, 12]} /><Metal color="#c0c6ca" /></mesh><mesh position={[0.18, -0.3, 0]}><torusGeometry args={[0.19, 0.035, 8, 20]} /><Metal color="#87929a" /></mesh></group>)}
       </group>
     </group>
   );
@@ -317,6 +506,29 @@ function Workshop() {
   );
 }
 
+function HighwayTraffic() {
+  const traffic = useRef<THREE.Group>(null);
+  useFrame(({ clock }) => {
+    if (!traffic.current) return;
+    traffic.current.children.forEach((vehicle, index) => {
+      vehicle.position.x = ((clock.elapsedTime * (index === 0 ? 0.72 : 0.48) + index * 13) % 38) - 19;
+    });
+  });
+  return (
+    <group ref={traffic}>
+      {[0, 1].map((index) => (
+        <group key={index} position={[index * 13 - 8, 0.18, index === 0 ? -3.2 : 3.2]} scale={index === 0 ? 0.72 : 0.58}>
+          <mesh castShadow><boxGeometry args={[2.5, 0.62, 1.08]} /><meshPhysicalMaterial color={index === 0 ? "#69757c" : "#8d969d"} metalness={0.58} roughness={0.32} clearcoat={0.55} /></mesh>
+          <mesh position={[-0.08, 0.42, 0]}><boxGeometry args={[1.25, 0.42, 0.92]} /><meshPhysicalMaterial color="#263139" metalness={0.35} roughness={0.2} /></mesh>
+          {[-0.82, 0.82].flatMap((x) => [-0.58, 0.58].map((z) => (
+            <mesh key={`${x}-${z}`} position={[x, -0.34, z]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.22, 0.22, 0.14, 16]} /><meshStandardMaterial color="#111416" roughness={0.9} /></mesh>
+          )))}
+        </group>
+      ))}
+    </group>
+  );
+}
+
 function Road() {
   return (
     <group position={[0, -1.08, 0]}>
@@ -334,6 +546,8 @@ function Road() {
         <boxGeometry args={[80, 0.02, 0.2]} />
         <meshStandardMaterial color="#6b777d" />
       </mesh>
+      <HighwayTraffic />
+      {[-1, 1].map((side) => <mesh key={side} position={[0, 0.8, side * 15]} rotation={[0, 0, 0]}><boxGeometry args={[80, 1.6, 0.3]} /><meshStandardMaterial color="#303a3e" roughness={1} /></mesh>)}
     </group>
   );
 }
@@ -352,11 +566,18 @@ function CinematicWorld({ progress }: SceneProps) {
       { pos: [6.0, 3.1, 7.4], target: [0, 0, 0] },
       { pos: [7.5, 2.4, 7.0], target: [0, 0, 0] },
     ];
-    const view = views[scene];
+    const segment = Math.min(4, Math.floor(p * 6));
+    const segmentProgress = THREE.MathUtils.smoothstep(p * 6 - segment, 0, 1);
+    const from = views[segment];
+    const to = views[segment + 1];
     const highwayFollow = scene === 5 ? THREE.MathUtils.clamp((p - 0.84) / 0.16, 0, 1) * 3.5 : 0;
-    cameraPosition.set(view.pos[0] + highwayFollow, view.pos[1], view.pos[2]);
-    cameraTarget.set(view.target[0] + highwayFollow, view.target[1], view.target[2]);
-    camera.position.lerp(cameraPosition, 0.035);
+    cameraPosition.set(
+      THREE.MathUtils.lerp(from.pos[0], to.pos[0], segmentProgress) + highwayFollow,
+      THREE.MathUtils.lerp(from.pos[1], to.pos[1], segmentProgress),
+      THREE.MathUtils.lerp(from.pos[2], to.pos[2], segmentProgress),
+    );
+    cameraTarget.set(from.target[0] + highwayFollow, from.target[1], from.target[2]);
+    camera.position.lerp(cameraPosition, 0.045);
     camera.lookAt(cameraTarget);
     if (scene === 1 || scene === 4) {
       camera.position.x += Math.sin(clock.elapsedTime * 0.15) * 0.12;
@@ -385,8 +606,9 @@ function CinematicWorld({ progress }: SceneProps) {
       <group ref={garage}><Workshop /></group>
       <group ref={road}><Road /></group>
       <Vehicle progress={progress} />
+      <ExplodedSystems progress={progress} />
       <Gearbox progress={progress} />
-      <group ref={engine} position={[0.65, 0.1, 0]}>
+      <group ref={engine} position={[1.15, 0.12, 0]} scale={1.05}>
         <EngineInternals />
         <Sparkles count={22} scale={[2.5, 1.4, 1.6]} size={1.8} speed={0.18} color="#8dc9e8" />
       </group>
@@ -396,17 +618,32 @@ function CinematicWorld({ progress }: SceneProps) {
 }
 
 export default function VehicleScene({ progress }: SceneProps) {
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerMediaSnapshot);
+  const compactScreen = useSyncExternalStore(subscribeCompactScreen, getCompactScreen, getServerMediaSnapshot);
+  const webglSupported = useSyncExternalStore(subscribeWebGLSupport, detectWebGLSupport, getWebGLServerSnapshot);
+  const [webglFailed, setWebglFailed] = useState(false);
+  const markWebGLFailed = useCallback(() => setWebglFailed(true), []);
+  const pixelRatio = compactScreen ? 1 : 1.6;
+
   return (
     <div className="scene-canvas" aria-hidden="true">
-      <Canvas
-        shadows
-        dpr={[1, 1.6]}
-        camera={{ position: [7, 3, 8], fov: 37, near: 0.1, far: 100 }}
-        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
-        fallback={<div className="scene-fallback" />}
-      >
-        <CinematicWorld progress={progress} />
-      </Canvas>
+      {reducedMotion || !webglSupported || webglFailed ? (
+        <div className="scene-fallback scene-static" />
+      ) : (
+        <AssetErrorBoundary
+          fallback={<div className="scene-fallback scene-static" />}
+          onError={markWebGLFailed}
+        >
+          <Canvas
+            shadows
+            dpr={pixelRatio}
+            camera={{ position: [7, 3, 8], fov: 37, near: 0.1, far: 100 }}
+            gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+          >
+            <CinematicWorld progress={progress} />
+          </Canvas>
+        </AssetErrorBoundary>
+      )}
     </div>
   );
 }
