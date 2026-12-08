@@ -107,6 +107,21 @@ export default function Experience() {
     };
   }, [motionReduced]);
 
+  useEffect(() => {
+    const syncChapterFromHash = () => {
+      const hash = window.location.hash;
+      if (hash === "#story-next") {
+        setActive(1);
+        return;
+      }
+      const match = hash.match(/^#chapter-(\\d+)$/);
+      if (match) setActive(Math.min(5, Math.max(0, Number(match[1]) - 1)));
+    };
+    syncChapterFromHash();
+    window.addEventListener("hashchange", syncChapterFromHash);
+    return () => window.removeEventListener("hashchange", syncChapterFromHash);
+  }, []);
+
   const jumpTo = (index: number) => {
     const root = storyRef.current;
     if (!root) return;
