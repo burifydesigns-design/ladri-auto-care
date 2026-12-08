@@ -1,6 +1,6 @@
 "use client";
 
-import { Component, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -13,29 +13,16 @@ const subscribeMotionPreference = (callback: () => void) => {
 const getMotionPreference = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const getMotionServerSnapshot = () => false;
 
-import VehicleScene from "./vehicle-scene";
-
-class SceneErrorBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-
-  render() {
-    return this.state.failed
-      ? <div className="scene-canvas" aria-hidden="true"><div className="scene-fallback scene-static" /></div>
-      : this.props.children;
-  }
-}
+import ChapterMedia from "./chapter-media";
+import { slots } from "@/app/lib/assets";
 
 const chapters = [
   { number: "01", name: "Arrival", eyebrow: "LADRI AUTO CARE / AUTOMOTIVE ENGINEERING", title: <>PRECISION BEHIND<br />EVERY PERFORMANCE.</>, body: "Advanced automotive care, expert diagnostics, and precision engineering that keep you moving.", action: "EXPLORE OUR EXPERTISE" },
-  { number: "02", name: "Discovery", eyebrow: "CHAPTER 02 / ENGINEERING REVEALED", title: <>EVERY COMPONENT<br />HAS A PURPOSE.</>, body: "We go beyond surface-level repairs to understand the engineering that drives your vehicle." },
-  { number: "03", name: "Diagnosis", eyebrow: "CHAPTER 03 / PRECISION DIAGNOSTICS", title: <>IDENTIFY THE FAULT.<br />RESTORE THE FUNCTION.</>, body: "Advanced diagnostics isolate the problem, allowing our technicians to focus on the component that matters.", status: "COMPONENT STATUS: FAULT DETECTED" },
-  { number: "04", name: "Restoration", eyebrow: "CHAPTER 04 / RESTORATION", title: <>REPLACEMENT WITH<br />ENGINEERING PRECISION.</>, body: "Every repair is completed with careful attention to component compatibility, accuracy, and performance.", status: "COMPONENT STATUS: RESTORED" },
-  { number: "05", name: "Performance", eyebrow: "CHAPTER 05 / PERFORMANCE RESTORED", title: <>ENGINEERED TO<br />PERFORM AGAIN.</>, body: "From detailed diagnostics to precision repairs, we restore confidence in every journey.", status: "SYSTEM STATUS: OPERATIONAL" },
-  { number: "06", name: "Return", eyebrow: "CHAPTER 06 / BACK ON THE ROAD", title: <>BUILT TO KEEP<br />YOU MOVING.</>, body: "Expert automotive care. Precision repairs. Confidence in every journey." },
+  { number: "02", name: "Disassembly", eyebrow: "CHAPTER 02 / ENGINEERING REVEALED", title: <>EVERY COMPONENT<br />HAS A PURPOSE.</>, body: "We go beyond surface-level repairs to understand the engineering that drives your vehicle." },
+  { number: "03", name: "Engine", eyebrow: "CHAPTER 03 / ENGINE INSPECTION", title: <>LOOK CLOSER.<br />DIAGNOSE FIRST.</>, body: "Careful inspection of the engine and its supporting systems comes before any recommendation." },
+  { number: "04", name: "Gearbox", eyebrow: "CHAPTER 04 / TRANSMISSION", title: <>GEARS, SHAFTS<br />AND BEARINGS.</>, body: "Transmission diagnosis starts with understanding how the parts of the assembly work together." },
+  { number: "05", name: "Repair", eyebrow: "CHAPTER 05 / REPAIR & REPLACEMENT", title: <>INSPECT. REPLACE.<br />VERIFY.</>, body: "Every repair is completed with careful attention to component compatibility, accuracy, and performance.", status: "ILLUSTRATIVE PROCESS, NOT A DIAGNOSIS" },
+  { number: "06", name: "Completed", eyebrow: "CHAPTER 06 / BACK ON THE ROAD", title: <>BUILT TO KEEP<br />YOU MOVING.</>, body: "Expert automotive care. Precision repairs. Confidence in every journey." },
 ];
 
 const services = [
@@ -83,7 +70,7 @@ function BookingForm() {
         <label>Preferred appointment date<input name="date" type="date" min={new Date().toISOString().split("T")[0]} /></label>
         <label className="wide">Tell us what is happening<textarea name="details" rows={4} required minLength={10} placeholder="Describe the symptoms or service you need..." /></label>
       </div>
-      <button className="button button-red submit-button" type="submit" disabled={state === "sending"}>
+      <button className="button button-accent submit-button" type="submit" disabled={state === "sending"}>
         {state === "sending" ? "SENDING REQUEST..." : "REQUEST A SERVICE"} <ArrowUpRight size={16} />
       </button>
       {message && <p className={state === "success" ? "form-message success" : "form-message error"} role="status">{message}</p>}
@@ -93,7 +80,6 @@ function BookingForm() {
 }
 
 export default function Experience() {
-  const progress = useRef(0);
   const storyRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -109,7 +95,6 @@ export default function Experience() {
       end: "bottom bottom",
       scrub: motionReduced ? false : 0.7,
       onUpdate: (self) => {
-        progress.current = self.progress;
         const next = Math.min(5, Math.floor(self.progress * 6));
         setActive((current) => current === next ? current : next);
       },
@@ -122,6 +107,41 @@ export default function Experience() {
     };
   }, [motionReduced]);
 
+  useEffect(() => {
+    const syncActiveFromScroll = () => {
+      const root = storyRef.current;
+      if (!root) return;
+      const chapterHeight = root.offsetHeight / chapters.length;
+      const viewportCenter = window.scrollY + window.innerHeight * 0.5;
+      const next = Math.min(chapters.length - 1, Math.max(0, Math.floor((viewportCenter - root.offsetTop) / chapterHeight)));
+      setActive((current) => current === next ? current : next);
+    };
+    syncActiveFromScroll();
+    window.addEventListener("scroll", syncActiveFromScroll, { passive: true });
+    window.addEventListener("resize", syncActiveFromScroll);
+    return () => {
+      window.removeEventListener("scroll", syncActiveFromScroll);
+      window.removeEventListener("resize", syncActiveFromScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    const syncChapterFromHash = () => {
+      const hash = window.location.hash;
+      const match = hash.match(/^#chapter-(\d+)$/);
+      const index = hash === "#story-next" ? 1 : match ? Math.min(5, Math.max(0, Number(match[1]) - 1)) : null;
+      if (index === null) return;
+      setActive(index);
+      // Client-rendered chapter anchors may not exist at the browser's initial fragment pass.
+      requestAnimationFrame(() => {
+        document.getElementById(index === 1 ? "story-next" : `chapter-${index + 1}`)?.scrollIntoView({ behavior: "instant", block: "start" });
+      });
+    };
+    syncChapterFromHash();
+    window.addEventListener("hashchange", syncChapterFromHash);
+    return () => window.removeEventListener("hashchange", syncChapterFromHash);
+  }, []);
+
   const jumpTo = (index: number) => {
     const root = storyRef.current;
     if (!root) return;
@@ -132,9 +152,6 @@ export default function Experience() {
 
   return (
     <main>
-      <SceneErrorBoundary>
-        <VehicleScene progress={progress} />
-      </SceneErrorBoundary>
       <header className="site-header">
         <a className="brand" href="#home" aria-label="Ladri Auto Care home"><span>LADRI</span><small>AUTO CARE</small></a>
         <nav className={menuOpen ? "main-nav open" : "main-nav"} aria-label="Main navigation">
@@ -145,7 +162,7 @@ export default function Experience() {
         </nav>
         <div className="header-actions">
           <button className="sound-toggle" disabled aria-label="Sound is unavailable"><span className="sound-bars"><i /><i /><i /></span><span>SOUND OFF</span></button>
-          <button className="menu-toggle" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? "Close navigation" : "Open navigation"}>{menuOpen ? <X /> : <Menu />}</button>
+          <button className="menu-toggle" onClick={() => setMenuOpen((value) => !value)} aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
       </header>
 
@@ -162,14 +179,15 @@ export default function Experience() {
 
       <section id="home" className="story" ref={storyRef}>
         {chapters.map((chapter, index) => (
-          <article id={index === 1 ? "story-next" : undefined} key={chapter.number} className={`story-scene scene-${index + 1}`}>
+          <article id={index === 1 ? "story-next" : `chapter-${index + 1}`} key={chapter.number} className={`story-scene scene-${index + 1}`}>
+            <ChapterMedia slot={slots[index]} active={active === index} first={index === 0} reducedMotion={motionReduced} side={index % 2 === 1 ? "left" : "right"} />
             <div className={`scene-copy ${index % 2 === 1 ? "copy-right" : ""}`}>
               <p className="eyebrow"><span />{chapter.eyebrow}</p>
               {index === 0 ? <h1>{chapter.title}</h1> : <h2>{chapter.title}</h2>}
               <p className="scene-description">{chapter.body}</p>
-              {chapter.status && <div className={index === 2 ? "diagnostic-status fault" : "diagnostic-status"}><span />{chapter.status}</div>}
+              {chapter.status && <div className="diagnostic-status"><span />{chapter.status}</div>}
               {index === 0 && <a className="text-link" href="#expertise">{chapter.action} <ArrowRight size={15} /></a>}
-              {index === 5 && <div className="hero-actions"><a className="button button-red" href="#booking">BOOK YOUR SERVICE <ArrowUpRight size={16} /></a><a className="button button-outline" href="#expertise">EXPLORE OUR SERVICES</a></div>}
+              {index === 5 && <div className="hero-actions"><a className="button button-accent" href="#booking">BOOK YOUR SERVICE <ArrowUpRight size={16} /></a><a className="button button-outline" href="#expertise">EXPLORE OUR SERVICES</a></div>}
             </div>
             <div className="scene-index"><span>{chapter.number}</span><i />{chapter.name.toUpperCase()}</div>
             {index === 0 && <a href="#story-next" className="scroll-cue"><span>SCROLL TO EXPLORE</span><ArrowDown size={15} /></a>}
@@ -203,7 +221,7 @@ export default function Experience() {
       <footer id="contact" className="site-footer">
         <a className="brand footer-brand" href="#home"><span>LADRI</span><small>AUTO CARE</small></a>
         <p>PRECISION. PERFORMANCE. RELIABILITY.</p>
-        <div className="footer-links"><a href="#home">HOME</a><a href="#expertise">SERVICES</a><a href="#about">ABOUT US</a><a href="#booking">BOOK A SERVICE</a><a href="/privacy">PRIVACY POLICY</a></div>
+        <div className="footer-links"><a href="#home">HOME</a><a href="#expertise">SERVICES</a><a href="#about">ABOUT US</a><a href="#booking">BOOK A SERVICE</a><a href="/credits">CREDITS</a><a href="/privacy">PRIVACY POLICY</a></div>
         <span className="copyright">© {new Date().getFullYear()} LADRI AUTO CARE. ALL RIGHTS RESERVED.</span>
       </footer>
     </main>
