@@ -12,7 +12,7 @@ const MANIFEST = path.join(ROOT, "public/assets/manifest.json");
 const LICENSES = path.join(ROOT, "public/assets/ASSET-LICENSES.md");
 const SLOTS = ["arrival", "disassembly", "engine", "gearbox", "repair", "completed"];
 // Anything not listed (including NonCommercial, NoDerivatives and Editorial) is refused.
-const ALLOWED = ["CC0 1.0", "Public domain", "CC BY 2.0", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "Pexels License", "Unsplash License", "Purchased licence", "Owner supplied"];
+const ALLOWED = ["CC0 1.0", "Public domain", "CC BY 2.0", "CC BY 2.5", "CC BY 3.0", "CC BY 4.0", "CC BY-SA 2.0", "CC BY-SA 3.0", "CC BY-SA 4.0", "Pexels License", "Unsplash License", "Purchased licence", "Owner supplied"];
 const NEEDS_EVIDENCE = ["Purchased licence", "Owner supplied"];
 const MAX_MODEL_MB = 15;
 

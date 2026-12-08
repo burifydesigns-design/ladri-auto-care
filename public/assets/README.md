@@ -1,66 +1,62 @@
-# Adding real assets
+# LADRI real automotive asset library
 
-The site shows only registered, licensed files. A chapter with no asset shows a plain
-backdrop. No stand-in artwork is generated.
+All published photographs are locally stored under public/assets/, registered in
+manifest.json, and credited in ASSET-LICENSES.md. The website does not hotlink
+to third-party image hosts.
 
-## Add a file
+## Current chapter coverage
 
-Download it from the source page yourself, then:
+| Chapter | Acquired assets | Notes |
+|---|---|---|
+| Arrival | Orange Range Rover Velar; orange Land Rover Discovery 5 | Genuine Commons photographs; the Discovery is not represented as a Range Rover |
+| Disassembly | Orange Discovery 5; engine and gearbox cutaway | Real photographs of an SUV and a museum cutaway; not an exploded 3D model |
+| Engine | Engine/gearbox cutaway; BMW M10 engine; Flathead Ford cutaway | Genuine engine photography; these are reference examples, not LADRI-specific vehicle components |
+| Gearbox | Engine/gearbox cutaway; manual transmission structure; Porsche gearbox cutaway | Authentic cutaway photography and a public-domain technical illustration |
+| Repair | Brake-disc comparison; cooling fan removed during repair | Genuine automotive component photographs |
+| Completed | Orange Range Rover Velar; orange Land Rover Discovery 5 | Genuine vehicle photography |
 
-```bash
+## Add another file
+
+Download an image or GLB from its source page only after confirming the licence permits
+commercial website use. Then register it:
+
+~~~bash
 npm run asset:add -- --file ~/Downloads/photo.jpg --slot arrival \
-  --category vehicles/range-rover --title "Short title" --alt "What the picture shows" \
-  --creator "Photographer name" --source "https://source-page" --license "Pexels License"
-npm run asset:check
-```
+  --category vehicles/range-rover --title "Short title" --alt "What the image shows" \
+  --creator "Creator name" --source "https://source-page" --license "CC BY 4.0"
+npm run asset:check -- --require-all
+~~~
 
-Slots: `arrival`, `disassembly`, `engine`, `gearbox`, `repair`, `completed`
-(comma-separate to reuse a file). Photos are resized to 2400 px WebP. Several photos in one
-chapter become a set of inspection views, labelled by title.
+Slots: arrival, disassembly, engine, gearbox, repair, completed.
+Separate several slots with commas. Photos are resized to 2400 px WebP. The chapter
+gallery lets visitors switch between registered images.
 
-Models must be GLB, under 15 MB, with Meshopt (not Draco) compression. To prepare one:
+Models must be GLB, under 15 MB, with Meshopt compression (not Draco). To prepare one:
 
-```bash
+~~~bash
 npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt --texture-compress webp
-```
+~~~
 
-Very dense scans also need `--simplify-ratio`. Check the result by eye.
+Verify every converted model in the browser. Optional manifest fields include rotationY,
+paint (only where permitted by the licence), and explode offsets for verified node names.
+Do not configure an exploded view unless the model actually contains separately named parts.
 
-Optional model settings, added by hand in `manifest.json`: `rotationY` (degrees),
-`paint` (`{"material": "name", "color": "#e8901c"}`), and `explode`
-(`[{"node": "Hood", "offset": [0, 0.3, 0]}]`, using node names that exist in the file).
-Exploding runs only in the disassembly and gearbox chapters.
+## Accuracy and limitations
 
-A model replaces the photo in its chapter. Keep a photo there too: it is what visitors see
-without WebGL or with reduced motion turned on.
+- No production GLB vehicle, engine, or gearbox model has been acquired yet.
+- The orange Range Rover Velar photograph is a real vehicle reference, not a photograph of
+  the exact orange full-size Range Rover in the supplied reference.
+- The orange Discovery 5 images depict a Discovery 5, not a Range Rover.
+- The engine, gearbox, brake and cooling images are illustrative reference imagery. They do
+  not establish the exact components installed in any particular customer's vehicle.
+- No image is labelled as LADRI's own workshop or work.
+- Pexels returned an access challenge from the asset workspace; no Pexels file was copied.
+- The supplied social-media reference image was not copied because it contains another
+  account's watermark.
 
-## Candidates found on 2026-12-08 (none downloaded)
+## Licence notes
 
-Check the licence on the page again at the time of download.
-
-| Chapter | Page | Creator | Licence seen | Notes |
-|---|---|---|---|---|
-| arrival | https://www.pexels.com/photo/sleek-range-rover-suv-on-urban-street-36646945/ | Critical Smith | Pexels License | 3283x4104. Page does not state colour or generation; check by eye |
-| engine, repair | https://www.pexels.com/photo/mechanic-working-with-car-engine-10490611/ | Fatih Erden | Pexels License | Mechanic inspecting an engine |
-| repair | https://www.pexels.com/photo/mechanic-inspecting-car-in-gladbeck-workshop-29965631/ | Jadan Cut | Pexels License | Workshop in Gladbeck, Germany |
-| gearbox | https://sketchfab.com/3d-models/transmission-034c29fff408424ea6365bd7dcc954bb | Artec 3D | CC BY 4.0 | Laser scan, 9.1M triangles; must be heavily simplified. Static: no explode |
-| arrival, completed | https://sketchfab.com/3d-models/land-rover-range-rover-bffa210f3e454d8e9665ca23b9d7f38b | Nieve5677 | CC BY 4.0 | 1.5M triangles. No stated origin, generation or part separation: confirm provenance before use |
-
-Rejected because the licence is NonCommercial:
-
-- https://sketchfab.com/3d-models/v8-engine-internals-f8d41716b0a641dda9151c84c7159a24
-- https://sketchfab.com/3d-models/manual-transmission-gear-box-811ce409dda746099924ac0b39d34140
-
-Seen in search results, licence not verified (the pages could not be opened):
-
-- https://commons.wikimedia.org/wiki/Category:Land_Rover_Range_Rover_(5th_generation)
-- https://commons.wikimedia.org/wiki/Category:Cutaways_of_automobile_engines
-- https://commons.wikimedia.org/wiki/File:Porsche-gearbox-cutaway.jpg
-- https://commons.wikimedia.org/wiki/File:Brembo_Disc_brake.jpg
-
-## Brand caution
-
-A licence on a photo or model does not clear the Land Rover / Range Rover trademarks.
-Some marketplaces restrict branded models to editorial use, which would not cover this
-commercial site (https://www.turbosquid.com/help/en/articles/9937426-associated-brands-information).
-Read the product page before buying.
+The generated ASSET-LICENSES.md records each source page, creator, licence and local path.
+CC BY and CC BY-SA assets retain attribution in the on-site credits. CC BY-SA adaptations
+must remain available under the same compatible licence. The repository does not imply
+manufacturer endorsement or ownership of Land Rover / Range Rover trademarks.
